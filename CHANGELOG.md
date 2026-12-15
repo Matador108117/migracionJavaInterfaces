@@ -14,17 +14,19 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 - MIG-04: el responsable autorizó incorporar la conversión CDI de los cuatro Managed Beans como parte de la transición Jakarta atómica; MIG-05 quedó definido para verificar su ciclo de vida. La autorización inicial de conversión no incluía despliegues ni operaciones de base de datos; aprobaciones locales posteriores tienen alcance separado y limitado.
 - MIG-04: se aprobó y ejecutó un despliegue de prueba en `migracionp`; GlassFish 7.1.1 activó la aplicación y la ruta de bienvenida devolvió HTTP 200. El dominio se detuvo al finalizar. En una verificación local posterior, cuatro GET de vistas migradas devolvieron HTTP 200; no se enviaron formularios.
 - MIG-04: se migraron imports Faces/Servlet, cuatro beans a CDI conservando nombres EL/scopes, y `web.xml` a Servlet 6.0. En MIG-06 se sustituyeron los namespaces JSF/JSTL en las 16 vistas y plantillas.
-- MIG-06: el WAR quedó desplegado en Eclipse GlassFish 7.1.1. Se probaron vistas y endpoints por HTTP, incluyendo formularios JSF de login/logout y alta de artículo; la sesión, la restricción anónima y el catálogo administrativo respondieron como se esperaba. Persisten respuestas 500 para imágenes bajo `/faces/images/...`; no se modificaron URLs sin evidencia de equivalencia.
+- MIG-06: el despliegue inicial en Eclipse GlassFish 7.1.1 evidenció rutas de imagen que devolvían HTTP 500 bajo `/faces/images/...`; la corrección posterior de recursos existentes y los bloqueos pendientes están registrados abajo.
 - MIG-01: se concentraron `pom.xml`, Maven Wrapper y pruebas bajo `proyectoUII/`, junto al proyecto NetBeans. Se conservó su layout `src/java`, `src/conf` y `web`; las rutas de Maven se configuran relativas a este directorio. Tras validar el build nuevo, se retiró el `target/` generado obsoleto de la raíz; las salidas actuales se generan bajo `proyectoUII/target/`.
-- MIG-06: la investigación confirmó que `h:graphicImage` usa URLs relativas como `images/img11.jpg`, que el navegador resuelve bajo `/faces/`; el mapping de Faces captura esas solicitudes y GlassFish devuelve 500. El recurso estático `/images/img11.jpg` devuelve 200. Además, `consultarCatalogo_1.xhtml` apunta a `office2010.jpg`, ausente del WAR (404). No se alteraron rutas ni activos por la regla de preservar comportamiento.
+- MIG-06: la investigación confirmó que el navegador resolvía las URLs relativas de imágenes bajo `/faces/`; se cambiaron los recursos existentes a rutas raíz contextualizadas por JSF, y las etiquetas HTML planas usan el contexto de la aplicación. `office2010.jpg` y el fondo CSS activo `main.jpg` continúan ausentes y devuelven 404, por lo que la fase permanece parcial.
 - MIG-05: se autorizó continuar con MIG-05 y MIG-06 aunque MIG-00 siga parcial; la excepción no aprueba la línea base ni demuestra equivalencia funcional.
 - MIG-05: `LoginJB` ahora inyecta el bean CDI de sesión `oIdentificado` y conserva el atributo de sesión usado por el filtro. `AccesoDatos` acepta configuración externa únicamente para `migradbfinal`/`migradb`, mediante variables de entorno; los valores heredados siguen siendo el fallback cuando no se configura el modo de prueba.
 
 ### Fixed
+- MIG-06: se corrigieron las rutas de imágenes estáticas y de artículos sin cambiar nombres almacenados, SQL ni lógica; `GlassFishFlowIT` valida que las imágenes renderizadas se sirven y decodifican. Permanecen documentados los recursos originales ausentes `office2010.jpg` y `main.jpg`.
 
 ### Removed
 
 ### Build/Deployment
+- MIG-06: se redesplegó el WAR corregido en Eclipse GlassFish 7.1.1; las vistas afectadas responden y las imágenes existentes cargan desde el contexto de la aplicación.
 - MIG-01: se añadió `pom.xml` y Maven Wrapper 3.10.3 para compilar un WAR, manteniendo `javax.*` y las bibliotecas JSF/JSTL heredadas para compilación. El intento con el WAR original falló en GlassFish 7.1.1 por incompatibilidad de plataforma; la validación del WAR migrado corresponde a MIG-04 y MIG-06.
 - MIG-02: se configuró Java 17 con `maven.compiler.release=17`, conservando las APIs `javax.*`.
 - MIG-04: se sustituyeron las APIs heredadas por `jakarta.jakartaee-api:10.0.0` con scope `provided`; la inspección del WAR no encontró APIs/implementaciones de plataforma duplicadas. El despliegue y smoke test de bienvenida en GlassFish 7.1.1 se ejecutaron con autorización limitada.
@@ -35,6 +37,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 - MIG-05/MIG-06: en la ejecución previa no limpia, `./mvnw verify` pasó 8 pruebas Surefire y 2 Failsafe. Su informe JaCoCo (45.08% instrucciones/44.52% líneas) acumulaba 8 sesiones previas y quedó reemplazado por la medición limpia posterior a la reubicación.
 - MIG-05/MIG-06: las pruebas restauraron los conteos de `migradbfinal` a los valores previos: articulo 4, cliente 1, direccion 0, usuario 2 y venta 0. No se validaron visualmente todos los flujos ni las operaciones de modificación/baja mediante formularios; esas limitaciones no se consideran pruebas aprobadas.
 - MIG-01/MIG-06: tras mover el POM, wrapper y pruebas, `cd proyectoUII && ./mvnw clean verify` pasó 8 pruebas Surefire y 2 Failsafe. JaCoCo reportó 45.04% de instrucciones, 42.98% de líneas y 36.40% de ramas; no llega a 100%. La cobertura se registra como métrica, no como prueba de equivalencia funcional.
+- MIG-06: la última ejecución limpia de `./mvnw clean verify`, con credenciales recuperadas de `.pgpass` para `migradbfinal`, pasó 8 pruebas Surefire y 2 Failsafe. JaCoCo reportó 45.34% de instrucciones, 43.52% de líneas y 36.40% de ramas. La verificación visual confirmó imágenes HTML cargadas en inicio/catálogo; el catálogo alternativo mantiene `office2010.jpg` y el fondo activo `main.jpg` con 404. MIG-06 no se aprueba.
 
 ---
 

@@ -2,6 +2,8 @@ package modelo;
 
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
@@ -39,6 +41,7 @@ class GlassFishFlowIT {
     private static final Pattern FORM_PATTERN =
             Pattern.compile("(?is)<form\\b([^>]*)>(.*?)</form>");
     private static final Pattern INPUT_PATTERN = Pattern.compile("(?is)<input\\b([^>]*)>");
+    private static final Pattern IMAGE_PATTERN = Pattern.compile("(?is)<img\\b([^>]*)>");
     private static final Pattern TEXTAREA_PATTERN =
             Pattern.compile("(?is)<textarea\\b([^>]*)>(.*?)</textarea>");
     private static final Pattern ATTRIBUTE_PATTERN =
@@ -94,6 +97,7 @@ class GlassFishFlowIT {
             HttpResponse<String> index = get(client, "faces/index.xhtml");
             assertContains(index.body(), "Logout");
             assertContains(index.body(), username);
+            assertRenderedImagesLoad(client, index.body());
 
             HttpResponse<String> catalog = get(client, "faces/consultarCatalogo.xhtml");
             assertEquals(200, catalog.statusCode());
@@ -101,6 +105,16 @@ class GlassFishFlowIT {
             assertContains(catalog.body(), "Agregar");
             assertContains(catalog.body(), "Modificar");
             assertContains(catalog.body(), "Eliminar");
+            assertRenderedImagesLoad(client, catalog.body());
+
+            HtmlForm modifyForm = findForm(catalog.body(),
+                    form -> form.submitButtons.stream().anyMatch(button -> button.value.equals("Modificar")));
+            HttpResponse<String> detailPage = submit(client, modifyForm, "Modificar");
+            assertEquals(200, detailPage.statusCode());
+            assertContains(detailPage.body(), "Clave:");
+            assertRenderedImagesLoad(client, detailPage.body());
+
+            catalog = get(client, "faces/consultarCatalogo.xhtml");
 
             HtmlForm catalogForm = findForm(catalog.body(),
                     form -> form.submitButtons.stream().anyMatch(button -> button.value.equals("Agregar")));
@@ -186,6 +200,36 @@ class GlassFishFlowIT {
             return post(client, form.action, fields);
         }
         throw new AssertionError("Expected command link was not rendered");
+    }
+
+    private static void assertRenderedImagesLoad(HttpClient client, String html) throws Exception {
+        Matcher images = IMAGE_PATTERN.matcher(html);
+        int imageCount = 0;
+        while (images.find()) {
+            String source = attribute(images.group(1), "src");
+            assertNotNull(source, "Rendered image must have a source");
+            String contextPath = APPLICATION_ROOT.getPath();
+            assertTrue(source.startsWith(contextPath),
+                    "Image URL must include the application context path: " + source);
+            String assetPath = source.substring(contextPath.length());
+            assertTrue(assetPath.startsWith("images/") || assetPath.startsWith("imagenes/"),
+                    "Image URL must point to an application image directory: " + source);
+            URI imageUri = APPLICATION_ROOT.resolve(source);
+            assertEquals(APPLICATION_ROOT.getAuthority(), imageUri.getAuthority());
+            assertEquals(source, imageUri.getPath());
+
+            HttpRequest request = HttpRequest.newBuilder(imageUri).GET().build();
+            HttpResponse<byte[]> response =
+                    client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            assertEquals(200, response.statusCode(), "Image request failed: " + imageUri);
+            String contentType = response.headers().firstValue("Content-Type").orElse(null);
+            assertNotNull(contentType);
+            assertTrue(contentType.startsWith("image/"), "Unexpected image type: " + contentType);
+            assertNotNull(ImageIO.read(new ByteArrayInputStream(response.body())),
+                    "Image response could not be decoded: " + imageUri);
+            imageCount++;
+        }
+        assertTrue(imageCount > 0, "Expected at least one rendered image");
     }
 
     private static HttpResponse<String> post(
