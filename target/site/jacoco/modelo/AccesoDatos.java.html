@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccesoDatos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyectoUII</a> &gt; <a href="index.source.html" class="el_package">modelo</a> &gt; <span class="el_source">AccesoDatos.java</span></div><h1>AccesoDatos.java</h1><pre class="source lang-java linenums">package modelo;
+
+import java.sql.Date;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
+import java.util.Vector;
+
+/**
+ * Clase que realiza el acceso a la base de datos.
+ * Driver, sUrl, sUsr, sPwd están fijos, pero deben leerse de un archivo encriptado
+ * Autor: Beatriz A. Olivares Zepahua
+ * Fecha: Enero 2004
+ */
+public final class AccesoDatos {
+
+<span class="fc" id="L20">    private static String sUrl = null;  // sUrl de conexión</span>
+<span class="fc" id="L21">    private static String sUsr = null; // Usuario</span>
+<span class="fc" id="L22">    private static String sPwd = null;  // Contraseña</span>
+    private java.sql.Connection oConexion;  // La conexión
+    
+<span class="fc" id="L25">   public AccesoDatos() throws Exception {</span>
+<span class="fc" id="L26">        sUrl = &quot;jdbc:postgresql://localhost/tiendasw&quot;;</span>
+<span class="fc" id="L27">        sUsr = &quot;usrtiendasw&quot;;</span>
+<span class="fc" id="L28">        sPwd = &quot;usrtiendasw&quot;;</span>
+<span class="fc" id="L29">    }</span>
+
+    /**
+     * Realiza la conexión a la base de datos.
+     */
+    public void conectar() throws Exception {
+		
+        try 
+		{
+<span class="fc" id="L38">            Class.forName (&quot;org.postgresql.Driver&quot;).newInstance();</span>
+<span class="fc" id="L39">            oConexion = DriverManager.getConnection(sUrl, sUsr, sPwd);</span>
+<span class="nc" id="L40">        } catch(SQLException e) {</span>
+<span class="nc" id="L41">            throw e;</span>
+<span class="fc" id="L42">        }</span>
+<span class="fc" id="L43">    }</span>
+
+    /**
+     * Realiza la desconexión a la base de datos.
+     */
+    public void desconectar() throws Exception {
+		
+<span class="fc" id="L50">        oConexion.close();</span>
+<span class="fc" id="L51">    }</span>
+
+    /**
+     * Código que se ejecuta cuando este objeto es colectado.
+     */
+    @Override
+    public void finalize() throws Exception{
+<span class="nc" id="L58">        oConexion.close();</span>
+<span class="nc" id="L59">        oConexion = null;</span>
+<span class="nc" id="L60">    }</span>
+        
+    /**
+     * Realiza una consulta a la base de datos y retorna un vector de resultados.
+     */
+    public synchronized Vector ejecutarConsulta(String psQuery) throws Exception {
+        
+<span class="fc" id="L67">        Statement stmt = null;</span>
+<span class="fc" id="L68">        ResultSet rset = null;</span>
+<span class="fc" id="L69">        Vector vrset = null;</span>
+<span class="fc" id="L70">        ResultSetMetaData rsmd = null;</span>
+<span class="fc" id="L71">        int nNumCols = 0;</span>
+        try {
+<span class="fc" id="L73">            stmt = oConexion.createStatement();</span>
+<span class="fc" id="L74">            rset = stmt.executeQuery (psQuery);</span>
+<span class="fc" id="L75">            rsmd = rset.getMetaData();</span>
+<span class="fc" id="L76">            nNumCols = rsmd.getColumnCount();</span>
+<span class="fc" id="L77">            vrset = convierteAVector(rset, rsmd, nNumCols);</span>
+        } finally {
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        	if(rset != null){</span>
+<span class="fc" id="L80">	            rset.close();</span>
+<span class="fc" id="L81">	            stmt.close(); </span>
+	         }
+<span class="fc" id="L83">            rset = null;</span>
+<span class="fc" id="L84">            stmt = null;</span>
+        }
+<span class="fc" id="L86">        return vrset;</span>
+    }
+         
+    /**
+     * Realiza una petición de modificación de datos, retornando
+     * un int con el número de registros afectados.
+     */
+    public synchronized int ejecutarComando(String psStatement) 
+            throws Exception {
+ 		
+<span class="nc" id="L96">        int ret = 0;</span>
+<span class="nc" id="L97">        Vector vTransaction = new Vector();</span>
+        
+<span class="nc" id="L99">        vTransaction.addElement(psStatement);</span>
+<span class="nc" id="L100">        ret = ejecutarComando(vTransaction);</span>
+ 
+<span class="nc" id="L102">        return ret;     </span>
+    }
+        
+    /**
+     * Realiza una serie de peticiones de modificación de datos, retornando
+     * un int con el número de registros afectados.
+     * Estas peticiones son ejecutadas todas en una transacción.
+     */
+    public synchronized int ejecutarComando(Vector pvStatement) 
+            throws Exception {
+
+<span class="nc" id="L113">        int ret = 0, i=0;</span>
+<span class="nc" id="L114">        Statement stmt = null;</span>
+<span class="nc" id="L115">        String temp = &quot;&quot;;</span>
+        
+        try {
+<span class="nc" id="L118">            oConexion.setAutoCommit(false); </span>
+<span class="nc" id="L119">            stmt = oConexion.createStatement();</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">            for (i=0; i &lt; pvStatement.size(); i++) {</span>
+<span class="nc" id="L121">                temp = (String)pvStatement.elementAt(i);</span>
+<span class="nc" id="L122">                ret += stmt.executeUpdate(temp);</span>
+            }
+<span class="nc" id="L124">            oConexion.commit();</span>
+<span class="nc" id="L125">        } catch(SQLException e) {</span>
+<span class="nc" id="L126">            oConexion.rollback();</span>
+<span class="nc" id="L127">            throw e;</span>
+        } finally {
+<span class="nc" id="L129">            stmt.close();</span>
+<span class="nc" id="L130">            stmt = null;</span>
+        }
+ 
+<span class="nc" id="L133">        return ret;</span>
+    }
+        
+    /**
+     * Recorre un result set y entrega el vector resultante.
+     */
+    private synchronized Vector convierteAVector( ResultSet rset, 
+                                              ResultSetMetaData rsmd,
+                                              int nNumCols ) 
+            throws Exception {
+<span class="fc" id="L143">        Vector vrset = new Vector();</span>
+<span class="fc" id="L144">        Vector vrsettmp = null;</span>
+<span class="fc" id="L145">        int i=0;</span>
+        
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        while (rset.next()) {</span>
+<span class="fc" id="L148">            vrsettmp = new Vector();</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            for (i = 1; i &lt;= nNumCols; i++) {   </span>
+
+<span class="pc bpc" id="L151" title="6 of 7 branches missed.">                switch (rsmd.getColumnType(i)) {</span>
+                case Types.REAL:
+<span class="nc" id="L153">                    vrsettmp.addElement(new Float(rset.getFloat(i)));</span>
+<span class="nc" id="L154">                    break;</span>
+                case Types.CHAR:
+                case Types.VARCHAR:
+<span class="nc" id="L157">                    String varchar = &quot;&quot; + doubleQuote(rset.getString(i));</span>
+<span class="nc" id="L158">                    vrsettmp.addElement(varchar);</span>
+<span class="nc" id="L159">                    break;</span>
+                case Types.INTEGER:
+<span class="nc" id="L161">                    vrsettmp.addElement(new Long(rset.getLong(i)));</span>
+<span class="nc" id="L162">                    break;</span>
+                case Types.SMALLINT:
+<span class="nc" id="L164">                    vrsettmp.addElement(new Integer(rset.getInt(i)));             </span>
+<span class="nc" id="L165">                    break;</span>
+                case Types.BIGINT:
+                case Types.NUMERIC:
+                case Types.DECIMAL:
+                case Types.DOUBLE:
+<span class="fc" id="L170">                    vrsettmp.addElement(new Double(rset.getDouble(i)));</span>
+<span class="fc" id="L171">                    break;</span>
+                case Types.DATE:
+                case Types.TIME:
+                case Types.TIMESTAMP:
+<span class="nc bnc" id="L175" title="All 2 branches missed.">                    vrsettmp.addElement((rset.getTimestamp(i)==null?null:new Date(rset.getTimestamp(i).getTime())));</span>
+<span class="nc" id="L176">                    break;</span>
+               default:
+<span class="nc" id="L178">                    String str = &quot;&quot; + rset.getString(i);</span>
+<span class="nc" id="L179">                    vrsettmp.addElement(str);</span>
+                } //switch  
+            }  //for
+<span class="fc" id="L182">            vrset.addElement(vrsettmp);</span>
+        } //while
+<span class="fc" id="L184">        return vrset;</span>
+    }
+        
+    /**
+     * Imprime en forma adecuada este objeto.
+     * @return String los datos del objeto.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L193">        StringBuffer s = new StringBuffer();</span>
+<span class="nc" id="L194">        s.append(&quot;Class = DataAccess \n&quot;);</span>
+<span class="nc" id="L195">        s.append(&quot;    static sUrl  = &quot; + sUrl + &quot;\n&quot;);</span>
+<span class="nc" id="L196">        s.append(&quot;    static sUsr = &quot; + sUsr + &quot;\n&quot;);</span>
+<span class="nc" id="L197">        s.append(&quot;    static sPwd  = &quot; + sPwd + &quot;\n&quot;);</span>
+<span class="nc" id="L198">        s.append(&quot;    oConexion = &quot; + oConexion + &quot;\n&quot;);</span>
+<span class="nc" id="L199">        return s.toString();</span>
+    }
+    
+    /**
+     * Si la cadena contiene comillas en la base de datos, convierte a código.
+     * @return String cadena sin las comillas internas.
+     */
+	private String doubleQuote(String psCadena){
+<span class="nc bnc" id="L207" title="All 2 branches missed.">		if(psCadena == null){</span>
+<span class="nc" id="L208">			psCadena = &quot;&quot;;</span>
+		}
+<span class="nc" id="L210">		String CadenaEntrada=&quot;&quot;;</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">		if(psCadena.equals(&quot;&quot;)){</span>
+<span class="nc" id="L212">			return psCadena;</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">		} else if(psCadena.equals(&quot;\&quot;&quot;)){</span>
+<span class="nc" id="L214">			return &quot;&amp;quot;&quot;;</span>
+		} else {
+<span class="nc" id="L216">			int indice = -2;</span>
+<span class="nc" id="L217">			CadenaEntrada=psCadena;</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">			while((indice = CadenaEntrada.indexOf(&quot;\&quot;&quot;,indice+2))!=-1)</span>
+<span class="nc" id="L219">				CadenaEntrada=CadenaEntrada.substring(0,CadenaEntrada.indexOf(&quot;\&quot;&quot;,indice))+&quot;&amp;quot;&quot;+CadenaEntrada.substring(CadenaEntrada.indexOf(&quot;\&quot;&quot;,indice)+1);</span>
+		}
+<span class="nc" id="L221">		return CadenaEntrada;</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

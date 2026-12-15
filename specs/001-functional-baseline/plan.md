@@ -10,15 +10,15 @@ MIG-00 will produce a source-grounded, auditable characterization plan for the o
 
 ## Technical Context
 
-**Language/Version**: Java 1.6-era source compatibility; exact original JDK/patch is NEEDS CLARIFICATION
+**Language/Version**: Java 1.6-era source compatibility. BLOCKED: exact original JDK distribution and patch are not identified by repository evidence.
 
 **Primary Dependencies**: Ant/NetBeans build, Java EE 6-era APIs, JSF 2.1.1-FCS, JSTL 1.1.2, PostgreSQL JDBC 9.1 (source-diagnostic evidence only)
 
-**Storage**: PostgreSQL; exact version and deployed state are NEEDS CLARIFICATION
+**Storage**: PostgreSQL. BLOCKED: exact PostgreSQL version and deployed database state are not identified by repository evidence.
 
 **Testing**: Characterization protocol only in this phase; no application tests are added or run under this plan
 
-**Target Platform**: Original application in an approved non-production environment; exact server/runtime is NEEDS CLARIFICATION
+**Target Platform**: Original application in an approved non-production environment. BLOCKED: exact original application server/runtime is not identified by repository evidence.
 
 **Project Type**: Java EE web application with Facelets/XHTML
 
@@ -55,8 +55,24 @@ specs/001-functional-baseline/
 ├── quickstart.md
 ├── contracts/
 │   └── ui-flows.md
-└── checklists/
-    └── requirements.md
+├── checklists/
+│   └── requirements.md
+└── baseline/
+    ├── README.md
+    ├── gate-checklist.md
+    ├── case-record-template.md
+    ├── environment-approval.md
+    ├── source-inventory.md
+    ├── source-evidence-map.md
+    ├── source-journey-matrix.md
+    ├── characterization-cases.md
+    ├── characterization-runbook.md
+    ├── blockers.md
+    ├── acceptance-review.md
+    └── evidence/
+        ├── README.md
+        ├── case-results.md
+        └── index.md
 ```
 
 ### Repository source inspected for evidence

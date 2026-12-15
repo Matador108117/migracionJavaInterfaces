@@ -22,7 +22,7 @@ Una mejora detectada se registra como deuda técnica para una iniciativa posteri
 1. Inspeccionar `git status`, rama, HEAD y estructura real.
 2. No sobrescribir cambios del usuario. Si el árbol no está limpio, detenerse y reportarlo.
 3. Identificar el commit de línea base y registrar su hash.
-4. Leer `docs/migration/MASTER_PLAN.md`, `docs/migration/CHANGELOG_POLICY.md` y `CHANGELOG.md`.
+4. Leer `docs/MASTER_PLAN.md`, `docs/CHANGELOG_POLICY.md` y `CHANGELOG.md`.
 5. Inspeccionar el código real. El diagnóstico es una guía, no reemplaza la evidencia del repositorio.
 6. No asumir que una prueba pasa si no se ejecutó.
 
@@ -104,7 +104,7 @@ No usar `feat` si no se agrega funcionalidad. No usar `fix` para cambios puramen
 
 ## Changelog
 
-Seguir `docs/migration/CHANGELOG_POLICY.md`. El changelog debe actualizarse en el mismo commit que el cambio que describe. No registrar cambios triviales, secretos ni datos personales.
+Seguir `docs/CHANGELOG_POLICY.md`. El changelog debe actualizarse en el mismo commit que el cambio que describe. No registrar cambios triviales, secretos ni datos personales.
 
 ## Al terminar una fase
 

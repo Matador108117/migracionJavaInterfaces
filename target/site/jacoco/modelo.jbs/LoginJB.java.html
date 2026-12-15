@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginJB.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyectoUII</a> &gt; <a href="index.source.html" class="el_package">modelo.jbs</a> &gt; <span class="el_source">LoginJB.java</span></div><h1>LoginJB.java</h1><pre class="source lang-java linenums">package modelo.jbs;
+
+import modelo.Usuario;
+import java.io.Serializable;
+import javax.faces.bean.ManagedBean;
+import javax.faces.bean.RequestScoped;
+import javax.faces.context.FacesContext;
+import javax.servlet.http.HttpSession;
+import modelo.Cliente;
+
+@ManagedBean(name=&quot;oLogin&quot;)
+@RequestScoped
+<span class="nc" id="L13">public class LoginJB implements Serializable {</span>
+    private static final long serialVersionUID = 1L;
+    private String cve;
+    private String pwd;
+
+<span class="nc" id="L18">    public String getCve(){return cve;}</span>
+<span class="nc" id="L19">    public void setCve(String value){cve = value;}</span>
+<span class="nc" id="L20">    public String getPwd(){return pwd;}</span>
+<span class="nc" id="L21">    public void setPwd(String value){pwd = value;}</span>
+
+    public String login() {
+<span class="nc" id="L24">        FacesContext facesContext = FacesContext.getCurrentInstance();</span>
+<span class="nc" id="L25">        Usuario oUsu = new Cliente();</span>
+<span class="nc" id="L26">        String sRet = &quot;index&quot;;</span>
+        Identificado oIdentificado;
+
+<span class="nc" id="L29">        oUsu.setClave(cve);</span>
+<span class="nc" id="L30">        oUsu.setPsswd(pwd);</span>
+        try {
+<span class="nc bnc" id="L32" title="All 2 branches missed.">            if(oUsu.buscarCvePwd()) {</span>
+<span class="nc" id="L33">                oIdentificado = new Identificado();</span>
+<span class="nc" id="L34">                oIdentificado.setUsuario(oUsu);</span>
+<span class="nc" id="L35">                HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);</span>
+<span class="nc" id="L36">                session.setAttribute(&quot;oIdentificado&quot;, oIdentificado);</span>
+<span class="nc" id="L37">            } else {</span>
+<span class="nc" id="L38">                oUsu = new Usuario();</span>
+<span class="nc" id="L39">                oUsu.setClave(cve);</span>
+<span class="nc" id="L40">                oUsu.setPsswd(pwd);</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">                if (oUsu.buscarCvePwd()){</span>
+<span class="nc" id="L42">                    oIdentificado = new Identificado();</span>
+<span class="nc" id="L43">                    oIdentificado.setUsuario(oUsu);</span>
+<span class="nc" id="L44">                    HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);</span>
+<span class="nc" id="L45">                    session.setAttribute(&quot;oIdentificado&quot;, oIdentificado);</span>
+<span class="nc" id="L46">                } else {</span>
+<span class="nc" id="L47">                    sRet = &quot;failure&quot;;</span>
+                }
+            }
+<span class="nc" id="L50">        } catch(Exception e) {</span>
+<span class="nc" id="L51">            sRet = &quot;error&quot;;</span>
+<span class="nc" id="L52">            e.printStackTrace();</span>
+<span class="nc" id="L53">        }</span>
+<span class="nc" id="L54">        return sRet;</span>
+    }
+    public String logout(){
+<span class="nc" id="L57">        FacesContext facesContext = FacesContext.getCurrentInstance();</span>
+<span class="nc" id="L58">        HttpSession session =</span>
+<span class="nc" id="L59">        (HttpSession)facesContext.getExternalContext().</span>
+<span class="nc" id="L60">        getSession(false);</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (session != null){</span>
+<span class="nc" id="L62">            session.invalidate();</span>
+        }
+<span class="nc" id="L64">        return &quot;index&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

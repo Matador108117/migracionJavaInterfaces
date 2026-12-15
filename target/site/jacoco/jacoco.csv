@@ -1,0 +1,15 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+proyectoUII,modelo.validadores,ValidarFechaSalida,44,0,2,0,12,0,3,0,2,0
+proyectoUII,modelo.validadores,ValidarUsuarioPsswd,39,0,2,0,12,0,3,0,2,0
+proyectoUII,modelo.validadores,ValidarUsuarioNombre,39,0,2,0,12,0,3,0,2,0
+proyectoUII,modelo.jbs,ConsultaArticulos,24,0,2,0,9,0,3,0,2,0
+proyectoUII,modelo.jbs,Identificado,3,36,2,8,1,9,3,8,1,5
+proyectoUII,modelo.jbs,LoginJB,111,0,6,0,38,0,10,0,7,0
+proyectoUII,modelo.jbs,EdicionArticulo,129,0,14,0,40,0,16,0,9,0
+proyectoUII,modelo,AccesoDatos,222,115,19,6,57,41,18,8,5,6
+proyectoUII,modelo,Venta,43,0,0,0,12,0,11,0,11,0
+proyectoUII,modelo,Usuario,163,6,24,0,38,2,18,1,6,1
+proyectoUII,modelo,Cliente,243,6,24,0,53,2,26,1,14,1
+proyectoUII,modelo,Direccion,52,0,0,0,15,0,15,0,15,0
+proyectoUII,modelo,Articulo,900,0,124,0,183,0,96,0,34,0
+proyectoUII,modelo.filtro,FiltroAcceso,44,0,2,0,15,0,5,0,4,0

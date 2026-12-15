@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Usuario.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyectoUII</a> &gt; <a href="index.source.html" class="el_package">modelo</a> &gt; <span class="el_source">Usuario.java</span></div><h1>Usuario.java</h1><pre class="source lang-java linenums">package modelo;
+
+import java.util.Vector;
+
+<span class="fc" id="L5">public class Usuario {</span>
+    protected String clave;
+    protected String psswd;
+    
+<span class="fc" id="L9">    AccesoDatos oAD = null;</span>
+    
+<span class="nc" id="L11">    public void setClave(String clave) { this.clave = clave; }</span>
+<span class="nc" id="L12">    public String getClave() { return this.clave; }</span>
+<span class="nc" id="L13">    public void setPsswd(String psswd) { this.psswd = psswd; }</span>
+<span class="nc" id="L14">    public String getPsswd() { return this.psswd; }</span>
+    
+    public boolean buscarCvePwd()throws Exception {
+<span class="nc" id="L17">        boolean bRet = false;</span>
+<span class="nc" id="L18">        Vector&lt;Object&gt; rst = null;</span>
+<span class="nc" id="L19">        String sQuery = &quot;&quot;;</span>
+        
+<span class="nc bnc" id="L21" title="All 6 branches missed.">        if (this.clave == null || this.clave.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">            this.psswd == null || this.psswd.equals(&quot;&quot;)) {</span>
+<span class="nc" id="L23">            throw new Exception(&quot;Usuario.buscar: error de programación, falta indicar clave o contraseña&quot;);</span>
+	}
+	else {
+<span class="nc" id="L26">            sQuery = &quot;select clave, psswd&quot; +</span>
+                    &quot; from  usuario&quot; +
+                    &quot; where clave = '&quot; + this.clave +
+                    &quot;' and psswd = '&quot; + psswd +
+                    &quot;' and tipo=0&quot;;
+            
+            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
+              supone que ya viene conectado*/
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            if (oAD == null){</span>
+<span class="nc" id="L35">                oAD = new AccesoDatos();</span>
+<span class="nc" id="L36">		oAD.conectar();</span>
+<span class="nc" id="L37">		rst = oAD.ejecutarConsulta(sQuery);</span>
+<span class="nc" id="L38">		oAD.desconectar();</span>
+<span class="nc" id="L39">                oAD = null;</span>
+            }
+            else{
+<span class="nc" id="L42">		rst = oAD.ejecutarConsulta(sQuery);</span>
+            }
+<span class="nc bnc" id="L44" title="All 4 branches missed.">            if (rst != null &amp;&amp; rst.size() == 1) {</span>
+<span class="nc" id="L45">                Vector&lt;Object&gt; vRowTemp = (Vector)rst.elementAt(0);</span>
+<span class="nc" id="L46">		this.clave = (String) vRowTemp.elementAt(0);</span>
+<span class="nc" id="L47">                this.psswd = (String) vRowTemp.elementAt(1);</span>
+<span class="nc" id="L48">                bRet = true;</span>
+            }
+	}
+<span class="nc" id="L51">        return bRet;</span>
+    }
+    
+    public int insertar() throws Exception {
+<span class="nc" id="L55">        int nRet = 0;</span>
+<span class="nc" id="L56">        String sQuery = &quot;&quot;;</span>
+        
+<span class="nc bnc" id="L58" title="All 6 branches missed.">        if (this.clave == null || this.clave.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">            this.psswd == null || this.psswd.equals(&quot;&quot;)) {</span>
+<span class="nc" id="L60">            throw new Exception(&quot;Usuario.insertar: error de programación, faltan datos&quot;);</span>
+	}
+	else {
+<span class="nc" id="L63">            sQuery = &quot;insert into usuario (clave, psswd, tipo)&quot; +</span>
+                    &quot; values ('&quot; + this.clave + &quot;', '&quot; + this.psswd + &quot;', 0);&quot;;
+
+            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
+              supone que ya viene conectado*/
+<span class="nc bnc" id="L68" title="All 2 branches missed.">            if (oAD == null){</span>
+<span class="nc" id="L69">                oAD = new AccesoDatos();</span>
+<span class="nc" id="L70">		oAD.conectar();</span>
+<span class="nc" id="L71">		nRet = oAD.ejecutarComando(sQuery);</span>
+<span class="nc" id="L72">		oAD.desconectar();</span>
+<span class="nc" id="L73">                oAD = null;</span>
+            }
+            else{
+<span class="nc" id="L76">		nRet = oAD.ejecutarComando(sQuery);</span>
+            }
+	}
+<span class="nc" id="L79">        return nRet;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

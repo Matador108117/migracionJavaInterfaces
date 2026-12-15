@@ -13,6 +13,7 @@
 ### Session 2026-12-14
 
 - Q: What is required for MIG-00 to pass? → A: MIG-00 passes only after required in-scope flows are executed and recorded in an approved non-production environment.
+- Q: Do Spec Kit planning artifacts require a changelog entry? → A: The creation or modification of MIG-00 planning artifacts (`spec.md`, `plan.md`, `tasks.md`, and checklists) is documentation-internal and does not itself require a `CHANGELOG.md` entry. The general changelog policy continues to apply to relevant technical or functional project changes outside these planning-only artifacts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,7 +78,7 @@ As a migration reviewer, I need environment details, case outcomes, and limitati
 - **FR-006**: The baseline MUST inventory the existing schema and SQL operations relevant to the identified flows without changing SQL, schema, database contents, or connection configuration.
 - **FR-007**: The baseline MUST record the exact original execution environment and test conditions when available, including runtime, server, database version/state, and build/run procedure; unavailable values MUST be explicitly marked unverified.
 - **FR-008**: Baseline evidence MUST omit credentials and personal data and MUST use only an approved non-production environment for any future test that writes data.
-- **FR-009**: This MIG-00 specification workflow MUST remain documentation-only: it MUST NOT modify application source, build configuration, SQL/database state, views, tests, or the changelog.
+- **FR-009**: This MIG-00 specification workflow MUST remain documentation-only: it MUST NOT modify application source, build configuration, SQL/database state, views, or tests. Creating or updating Spec Kit planning artifacts such as `spec.md`, `plan.md`, `tasks.md`, and checklists does not require a `CHANGELOG.md` entry; relevant technical or functional project changes remain subject to the general changelog policy.
 - **FR-010**: Any flow that appears incomplete or contradictory in source MUST be documented as an uncertainty or blocker, not repaired or silently treated as supported behavior.
 
 ### Key Entities *(include if data involved)*
@@ -98,7 +99,8 @@ The following are source-derived observations from the inspected checkout, not r
 - The source contains login/logout and session-role objects, article catalog and administrator maintenance operations, three validators, and JDBC operations. The checked-in schema script defines article, customer, sale, address, and user tables. Source inspection does not establish that these operations work in a running environment.
 - The client registration view submits to `clienteRegistrado`; no matching destination or registration action was found in the checked-in application files. The main catalog exposes client-facing controls, but no purchase/reservation processing action was confirmed in the inspected source.
 - The alternate catalog views differ from the main catalog; one is static and another references action/property names that do not match the inspected editing bean. Their intended status and runtime reachability are unverified.
-- `AGENTS.md` refers to `docs/migration/MASTER_PLAN.md` and `docs/migration/CHANGELOG_POLICY.md`, while the checked-in files are `docs/MASTER_PLAN.md` and `docs/CHANGELOG_POLICY.md`. The latter were used for this specification.
+- The migration guidance under `AGENTS.md` now references the checked-in documents at `docs/MASTER_PLAN.md` and `docs/CHANGELOG_POLICY.md`; those paths were used for this specification.
+- Commit `25f69b688fead21a4e13d669cc43f4a92613e6a4` added the MIG-00 specification and plan and modified `CHANGELOG.md` to record those documentation artifacts. Under the clarified interpretation of FR-009, that changelog modification was redundant for planning-only documentation; no changelog or Git history change is made here. If the repository maintainer wants to keep the entry, it is historical documentation; if not, changing or removing it requires separate approval and an explicit Git/change procedure.
 - No baseline run was performed for this documentation-only request. The actual JDK, application server/runtime, PostgreSQL version, deployed database state, and ability to run the original application are unverified. The source includes connection settings, but sensitive values are intentionally not reproduced here.
 
 ## Success Criteria *(mandatory)*

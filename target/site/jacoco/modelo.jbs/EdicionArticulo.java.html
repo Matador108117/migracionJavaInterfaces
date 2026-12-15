@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EdicionArticulo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyectoUII</a> &gt; <a href="index.source.html" class="el_package">modelo.jbs</a> &gt; <span class="el_source">EdicionArticulo.java</span></div><h1>EdicionArticulo.java</h1><pre class="source lang-java linenums">package modelo.jbs;
+import modelo.Articulo;
+import java.io.Serializable;
+import javax.faces.bean.ManagedBean;
+import javax.faces.bean.SessionScoped;
+
+@ManagedBean(name=&quot;oEdicion&quot;)
+@SessionScoped
+<span class="nc" id="L9">public class EdicionArticulo implements Serializable {</span>
+<span class="nc" id="L10">    private String sOpe = &quot;&quot;;</span>
+<span class="nc" id="L11">    private String claveArticulo = &quot;&quot;;</span>
+    //private String sDescOpe = &quot;&quot;;
+<span class="nc" id="L13">    private Articulo oArticulo = new Articulo();</span>
+    
+    public String almacena() {
+<span class="nc" id="L16">        String sRet = &quot;consultarCatalogo&quot;;</span>
+<span class="nc" id="L17">        int nAfec = 0;</span>
+        
+        try {
+<span class="nc bnc" id="L20" title="All 2 branches missed.">            if (this.sOpe.equals(&quot;insertar&quot;))</span>
+<span class="nc" id="L21">                nAfec = this.oArticulo.insertar();</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">            else if (this.sOpe.equals(&quot;eliminar&quot;))</span>
+<span class="nc" id="L23">                nAfec = this.oArticulo.eliminar();</span>
+            else
+<span class="nc" id="L25">                nAfec = this.oArticulo.modificar();</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">            if (nAfec &lt;1)</span>
+<span class="nc" id="L27">                sRet = &quot;failure&quot;;</span>
+<span class="nc" id="L28">            sOpe = &quot;&quot;;</span>
+<span class="nc" id="L29">            claveArticulo = &quot;&quot;;</span>
+<span class="nc" id="L30">            oArticulo = new Articulo();</span>
+<span class="nc" id="L31">        } catch(Exception e) {</span>
+<span class="nc" id="L32">            sRet = &quot;error&quot;;</span>
+<span class="nc" id="L33">            e.printStackTrace();</span>
+<span class="nc" id="L34">        }</span>
+<span class="nc" id="L35">        return sRet;</span>
+    }
+    
+    public void setArticulo(Articulo oArticulo) {
+<span class="nc" id="L39">        this.oArticulo = oArticulo;</span>
+<span class="nc" id="L40">    }</span>
+    public Articulo getArticulo() {
+<span class="nc bnc" id="L42" title="All 4 branches missed.">        if(oArticulo.getClave() == null || oArticulo.getClave().equals(&quot;&quot;)) {</span>
+            try {
+<span class="nc" id="L44">                oArticulo.setClave(claveArticulo);</span>
+<span class="nc" id="L45">                oArticulo.buscar();</span>
+<span class="nc" id="L46">            } catch(Exception e){</span>
+<span class="nc" id="L47">                e.printStackTrace();</span>
+<span class="nc" id="L48">            }</span>
+        }
+<span class="nc" id="L50">        return oArticulo;</span>
+    }
+    
+    public String getDescOpe() {
+<span class="nc" id="L54">    String sRet=&quot;Agregar&quot;;</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (this.sOpe.equals(&quot;eliminar&quot;))</span>
+<span class="nc" id="L56">            sRet = &quot;Eliminar&quot;;</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        else if (this.sOpe.equals(&quot;modificar&quot;))</span>
+<span class="nc" id="L58">            sRet = &quot;Modificar&quot;;</span>
+<span class="nc" id="L59">        return sRet;</span>
+    }
+<span class="nc" id="L61">    public String getOpe() { return sOpe; }</span>
+<span class="nc" id="L62">    public void setOpe(String sOpe) { this.sOpe = sOpe; }</span>
+<span class="nc" id="L63">    public String getClaveArticulo(){ return claveArticulo; }</span>
+<span class="nc" id="L64">    public void setClaveArticulo(String pclave) { this.claveArticulo=pclave; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

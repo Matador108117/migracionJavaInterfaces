@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Articulo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyectoUII</a> &gt; <a href="index.source.html" class="el_package">modelo</a> &gt; <span class="el_source">Articulo.java</span></div><h1>Articulo.java</h1><pre class="source lang-java linenums">package modelo;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Vector;
+
+<span class="nc" id="L7">public class Articulo {</span>
+    private String clave;
+    private String nombre;
+    private String marca;
+    private Date fechaSalida;
+    private String tipo;
+    private float precio;
+    private int existencia;
+    private String requisitosHW;
+    private String requisitosSW;
+    private String descripcion;
+    private String imagen;
+<span class="nc" id="L19">    private int bajaLogica = 0;</span>
+    
+<span class="nc" id="L21">    AccesoDatos oAD = null;</span>
+
+<span class="nc" id="L23">    public String getClave() { return this.clave; }</span>
+<span class="nc" id="L24">    public void setClave(String clave) { this.clave = clave; }</span>
+<span class="nc" id="L25">    public String getNombre() { return this.nombre; }</span>
+<span class="nc" id="L26">    public void setNombre(String nombre) { this.nombre = nombre; }</span>
+<span class="nc" id="L27">    public String getMarca() { return this.marca; }</span>
+<span class="nc" id="L28">    public void setMarca(String marca) { this.marca = marca; }</span>
+<span class="nc" id="L29">    public Date getFechaSalida() { return this.fechaSalida; }</span>
+<span class="nc" id="L30">    public void setFechaSalida(Date fechaSalida) { this.fechaSalida = fechaSalida; }</span>
+<span class="nc" id="L31">    public String getTipo() { return this.tipo; }</span>
+<span class="nc" id="L32">    public void setTipo(String tipo) { this.tipo = tipo; }</span>
+<span class="nc" id="L33">    public float getPrecio() { return this.precio; }</span>
+<span class="nc" id="L34">    public void setPrecio(float precio) { this.precio = precio; }</span>
+<span class="nc" id="L35">    public int getExistencia() { return this.existencia; }</span>
+<span class="nc" id="L36">    public void setExistencia(int existencia) { this.existencia = existencia; }</span>
+<span class="nc" id="L37">    public String getRequisitosHW() { return this.requisitosHW; }</span>
+<span class="nc" id="L38">    public void setRequisitosHW(String requisitosHW) { this.requisitosHW = requisitosHW; }</span>
+<span class="nc" id="L39">    public String getRequisitosSW() { return this.requisitosSW; }</span>
+<span class="nc" id="L40">    public void setRequisitosSW(String requisitosSW) { this.requisitosSW = requisitosSW; }</span>
+<span class="nc" id="L41">    public String getDescripcion() { return this.descripcion; }</span>
+<span class="nc" id="L42">    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }</span>
+<span class="nc" id="L43">    public String getImagen() { return this.imagen; }</span>
+<span class="nc" id="L44">    public void setImagen(String imagen) { this.imagen = imagen; }</span>
+<span class="nc" id="L45">    public int getBajaLogica() { return this.bajaLogica; }</span>
+<span class="nc" id="L46">    public void setBajaLogica(int bajaLogica) { this.bajaLogica = bajaLogica; }</span>
+    
+    public Articulo[] buscarTodos()throws Exception{
+<span class="nc" id="L49">        Articulo arrRet[] = null, oArt=null;</span>
+<span class="nc" id="L50">        Vector&lt;Object&gt; rst = null;</span>
+<span class="nc" id="L51">        Vector&lt;Articulo&gt; vJug = null;</span>
+<span class="nc" id="L52">        String sQuery = &quot;&quot;;</span>
+<span class="nc" id="L53">        int i=0, nTam = 0;</span>
+    
+<span class="nc" id="L55">        sQuery = &quot;select clave, nombre, marca, fechaSalida, tipo, precio, existencia,&quot; +</span>
+                &quot; requisitosHW, requisitosSW, descripcion, imagen, bajalogica&quot; +
+                &quot; from  articulo where bajalogica=0;&quot;;
+        
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        if (oAD == null) {</span>
+<span class="nc" id="L60">            oAD = new AccesoDatos();</span>
+<span class="nc" id="L61">            oAD.conectar();</span>
+<span class="nc" id="L62">            rst = oAD.ejecutarConsulta(sQuery);</span>
+<span class="nc" id="L63">            oAD.desconectar();</span>
+<span class="nc" id="L64">            oAD = null;</span>
+        } else {
+<span class="nc" id="L66">            oAD.conectar();</span>
+<span class="nc" id="L67">            rst = oAD.ejecutarConsulta(sQuery);</span>
+<span class="nc" id="L68">            oAD.desconectar();</span>
+<span class="nc" id="L69">            oAD = null;</span>
+        }
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (rst != null) {</span>
+<span class="nc" id="L72">            vJug = new Vector&lt;Articulo&gt;();</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">            for (i = 0; i &lt; rst.size(); i++) {</span>
+<span class="nc" id="L74">                oArt = new Articulo();</span>
+<span class="nc" id="L75">                Vector&lt;Object&gt; vRowTemp = (Vector)rst.elementAt(i);</span>
+                
+<span class="nc" id="L77">                oArt.setClave(((String)vRowTemp.elementAt(0)));</span>
+<span class="nc" id="L78">                oArt.setNombre(((String)vRowTemp.elementAt(1)));</span>
+<span class="nc" id="L79">                oArt.setMarca(((String)vRowTemp.elementAt(2)));</span>
+<span class="nc" id="L80">                oArt.setFechaSalida(((Date)vRowTemp.elementAt(3)));</span>
+<span class="nc" id="L81">                oArt.setTipo(((String)vRowTemp.elementAt(4)));</span>
+<span class="nc" id="L82">                oArt.setPrecio(((Float)vRowTemp.elementAt(5)).floatValue());</span>
+<span class="nc" id="L83">                oArt.setExistencia(((Long)vRowTemp.elementAt(6)).intValue());</span>
+<span class="nc" id="L84">                oArt.setRequisitosHW(((String)vRowTemp.elementAt(7)));</span>
+<span class="nc" id="L85">                oArt.setRequisitosSW(((String)vRowTemp.elementAt(8)));</span>
+<span class="nc" id="L86">                oArt.setDescripcion(((String)vRowTemp.elementAt(9)));</span>
+<span class="nc" id="L87">                oArt.setImagen(((String)vRowTemp.elementAt(10)));</span>
+<span class="nc" id="L88">                oArt.setBajaLogica(((Integer)vRowTemp.elementAt(11)).intValue());</span>
+<span class="nc" id="L89">                vJug.add(oArt);</span>
+            }
+<span class="nc" id="L91">            nTam = vJug.size();</span>
+<span class="nc" id="L92">            arrRet = new Articulo[nTam];</span>
+            
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            for (i=0; i&lt;nTam; i++){</span>
+<span class="nc" id="L95">                arrRet[i] = vJug.elementAt(i);</span>
+            }
+        }
+	
+<span class="nc" id="L99">        return arrRet;</span>
+    }
+    
+    public boolean buscar() throws Exception {
+<span class="nc" id="L103">        boolean bRet = false;</span>
+<span class="nc" id="L104">        Vector&lt;Object&gt; rst = null;</span>
+<span class="nc" id="L105">        String sQuery = &quot;&quot;;</span>
+        
+<span class="nc bnc" id="L107" title="All 4 branches missed.">        if (this.clave == null || this.clave.equals(&quot;&quot;)) {</span>
+<span class="nc" id="L108">            throw new Exception(&quot;Articulo.buscar: error de programación, falta indicar clave&quot;);</span>
+	}
+	else {
+<span class="nc" id="L111">            sQuery = &quot;select clave, nombre, marca, fechaSalida, tipo, precio, existencia, requisitosHW, requisitosSW, descripcion, imagen, bajalogica&quot; +</span>
+                    &quot; from  articulo&quot; +
+                    &quot; where clave='&quot; + this.clave + &quot;' and bajalogica = 0;&quot;;
+            
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            if (oAD == null) {</span>
+<span class="nc" id="L116">                oAD = new AccesoDatos();</span>
+<span class="nc" id="L117">                oAD.conectar();</span>
+<span class="nc" id="L118">                rst = oAD.ejecutarConsulta(sQuery);</span>
+<span class="nc" id="L119">                oAD.desconectar();</span>
+<span class="nc" id="L120">                oAD = null;</span>
+            } else {
+<span class="nc" id="L122">                oAD.conectar();</span>
+<span class="nc" id="L123">                rst = oAD.ejecutarConsulta(sQuery);</span>
+<span class="nc" id="L124">                oAD.desconectar();</span>
+<span class="nc" id="L125">                oAD = null;</span>
+            }
+<span class="nc bnc" id="L127" title="All 4 branches missed.">            if (rst != null &amp;&amp; rst.size() == 1) {</span>
+<span class="nc" id="L128">                Vector&lt;Object&gt; vRowTemp = (Vector)rst.elementAt(0);</span>
+<span class="nc" id="L129">                clave = ((String)vRowTemp.elementAt(0));</span>
+<span class="nc" id="L130">                nombre = ((String)vRowTemp.elementAt(1));</span>
+<span class="nc" id="L131">                marca = ((String)vRowTemp.elementAt(2));</span>
+<span class="nc" id="L132">                fechaSalida = ((Date)vRowTemp.elementAt(3));</span>
+<span class="nc" id="L133">                tipo = ((String)vRowTemp.elementAt(4));</span>
+<span class="nc" id="L134">                precio = ((Float)vRowTemp.elementAt(5)).floatValue();</span>
+<span class="nc" id="L135">                existencia = ((Long)vRowTemp.elementAt(6)).intValue();</span>
+<span class="nc" id="L136">                requisitosHW = ((String)vRowTemp.elementAt(7));</span>
+<span class="nc" id="L137">                requisitosSW = ((String)vRowTemp.elementAt(8));</span>
+<span class="nc" id="L138">                descripcion = ((String)vRowTemp.elementAt(9));</span>
+<span class="nc" id="L139">                imagen = ((String)vRowTemp.elementAt(10));</span>
+<span class="nc" id="L140">                bajaLogica = ((Integer)vRowTemp.elementAt(11)).shortValue();</span>
+<span class="nc" id="L141">                bRet = true;</span>
+            }
+	}
+<span class="nc" id="L144">        return bRet;</span>
+    }
+    
+    public int insertar() throws Exception{
+<span class="nc" id="L148">        int nRet = 0;</span>
+<span class="nc" id="L149">        String sQuery = &quot;&quot;;</span>
+<span class="nc" id="L150">        SimpleDateFormat fmt = new SimpleDateFormat(&quot;yyyy-MM-dd&quot;);</span>
+        
+<span class="nc bnc" id="L152" title="All 4 branches missed.">        if(this.imagen == null || this.imagen.equals(&quot;&quot;))</span>
+<span class="nc" id="L153">            this.imagen = this.clave;</span>
+
+<span class="nc bnc" id="L155" title="All 6 branches missed.">        if (this.clave == null || this.clave.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L156" title="All 4 branches missed.">                this.nombre == null || this.clave.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L157" title="All 4 branches missed.">                this.marca == null || this.marca.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L158" title="All 4 branches missed.">                this.fechaSalida == null || this.fechaSalida.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L159" title="All 6 branches missed.">                this.tipo == null || this.tipo.equals(&quot;&quot;) ||</span>
+                this.precio == 0 ||
+<span class="nc bnc" id="L161" title="All 4 branches missed.">                this.requisitosHW == null || this.requisitosHW.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L162" title="All 4 branches missed.">                this.requisitosSW == null || this.requisitosSW.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L163" title="All 4 branches missed.">                this.descripcion == null || this.descripcion.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L164" title="All 6 branches missed.">                this.imagen == null || this.imagen.equals(&quot;&quot;) ||</span>
+                (this.bajaLogica &lt; 0 || this.bajaLogica &gt; 1)) {
+<span class="nc" id="L166">            throw new Exception(&quot;Articulo.insertar: error de programación, faltan datos&quot;);</span>
+	} else {
+<span class="nc" id="L168">            sQuery = &quot;insert into articulo(clave, nombre, marca, fechasalida, tipo, precio, existencia, requisitosHW, requisitosSW, descripcion, imagen, bajaLogica)&quot;</span>
+                    + &quot; values (&quot; +
+                    &quot;'&quot; + this.clave + &quot;', '&quot; + this.nombre +
+<span class="nc" id="L171">                    &quot;', '&quot; + this.marca + &quot;', '&quot; + fmt.format(this.fechaSalida) +</span>
+                    &quot;', '&quot; + this.tipo + &quot;', &quot; + this.precio +
+                    &quot;, &quot; + this.existencia + &quot;, '&quot; + this.requisitosHW +
+                    &quot;', '&quot; + this.requisitosSW + &quot;', '&quot; + this.descripcion +
+                    &quot;', '&quot; + this.imagen + &quot;', &quot; + 0 + &quot;);&quot;;
+
+            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
+              supone que ya viene conectado*/
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            if (oAD == null){</span>
+<span class="nc" id="L180">                oAD = new AccesoDatos();</span>
+<span class="nc" id="L181">		oAD.conectar();</span>
+<span class="nc" id="L182">		nRet = oAD.ejecutarComando(sQuery);</span>
+<span class="nc" id="L183">		oAD.desconectar();</span>
+<span class="nc" id="L184">                oAD = null;</span>
+            } else {
+<span class="nc" id="L186">		oAD = new AccesoDatos();</span>
+<span class="nc" id="L187">		oAD.conectar();</span>
+<span class="nc" id="L188">		nRet = oAD.ejecutarComando(sQuery);</span>
+<span class="nc" id="L189">		oAD.desconectar();</span>
+<span class="nc" id="L190">                oAD = null;</span>
+            }
+	}
+<span class="nc" id="L193">        return nRet;</span>
+    }
+    
+    public int modificar() throws Exception{
+<span class="nc" id="L197">        int nRet = 0;</span>
+<span class="nc" id="L198">        String sQuery = &quot;&quot;;</span>
+<span class="nc" id="L199">        SimpleDateFormat fmt = new SimpleDateFormat(&quot;yyyy-MM-dd&quot;);</span>
+
+<span class="nc bnc" id="L201" title="All 6 branches missed.">        if (this.clave == null || this.clave.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L202" title="All 4 branches missed.">                this.nombre == null || this.nombre.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L203" title="All 6 branches missed.">                this.marca == null || this.marca.equals(&quot;&quot;) ||</span>
+                this.fechaSalida == null ||
+<span class="nc bnc" id="L205" title="All 8 branches missed.">                this.tipo == null || this.tipo.equals(&quot;&quot;) ||</span>
+                this.precio == 0 ||
+                this.existencia == 0 ||
+<span class="nc bnc" id="L208" title="All 4 branches missed.">                this.requisitosHW == null || this.requisitosHW.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L209" title="All 4 branches missed.">                this.requisitosSW == null || this.requisitosSW.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L210" title="All 4 branches missed.">                this.descripcion == null || this.descripcion.equals(&quot;&quot;) ||</span>
+<span class="nc bnc" id="L211" title="All 6 branches missed.">                this.imagen == null || this.imagen.equals(&quot;&quot;) ||</span>
+                (this.bajaLogica &lt; 0 &amp;&amp; this.bajaLogica &gt; 1)) {
+<span class="nc" id="L213">            throw new Exception(&quot;Articulo.insertar: error de programación, faltan datos&quot;);</span>
+        } else {
+<span class="nc" id="L215">            System.out.println(&quot;A: &quot; + this.fechaSalida);</span>
+<span class="nc" id="L216">            java.util.GregorianCalendar gc = new java.util.GregorianCalendar();</span>
+<span class="nc" id="L217">            gc.setTime((java.util.Date)this.fechaSalida);</span>
+<span class="nc" id="L218">            gc.set(java.util.Calendar.DAY_OF_MONTH, gc.get(java.util.Calendar.DAY_OF_MONTH)+1);</span>
+<span class="nc" id="L219">            this.fechaSalida = gc.getTime();</span>
+<span class="nc" id="L220">            System.out.println(&quot;D: &quot; + this.fechaSalida);</span>
+            
+<span class="nc" id="L222">            sQuery = &quot;update articulo&quot; +</span>
+                    &quot; set nombre = '&quot; + this.nombre + &quot;', marca = '&quot; + this.marca +
+<span class="nc" id="L224">                    &quot;', fechasalida = '&quot; + fmt.format(this.fechaSalida) + &quot;', tipo = '&quot; + this.tipo +</span>
+                    &quot;', precio = '&quot; + this.precio + &quot;', existencia = '&quot; + this.existencia +
+                    &quot;', requisitosHW = '&quot; + this.requisitosHW + &quot;', requisitosSW = '&quot; + this.requisitosSW +
+                    &quot;', descripcion = '&quot; + this.descripcion + &quot;', imagen = '&quot; + this.imagen +
+                    &quot;', bajaLogica = &quot; + this.bajaLogica + &quot; where clave='&quot;+this.clave + &quot;';&quot;;
+            
+            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
+              supone que ya viene conectado*/
+<span class="nc bnc" id="L232" title="All 2 branches missed.">            if (oAD == null){</span>
+<span class="nc" id="L233">                oAD = new AccesoDatos();</span>
+<span class="nc" id="L234">		oAD.conectar();</span>
+<span class="nc" id="L235">		nRet = oAD.ejecutarComando(sQuery);</span>
+<span class="nc" id="L236">		oAD.desconectar();</span>
+<span class="nc" id="L237">                oAD = null;</span>
+            }
+            else{
+<span class="nc" id="L240">                oAD.conectar();</span>
+<span class="nc" id="L241">		nRet = oAD.ejecutarComando(sQuery);</span>
+<span class="nc" id="L242">                oAD.desconectar();</span>
+            }
+	}
+<span class="nc" id="L245">        return nRet;</span>
+    }
+    
+    
+    /**
+     * Elimina un usuario del repositorio
+     * Regresa el número de registros afectados (modificados)
+     **/
+    public int eliminar() throws Exception{
+<span class="nc" id="L254">    int nRet = 0;</span>
+<span class="nc" id="L255">    String sQuery = &quot;&quot;;</span>
+
+<span class="nc bnc" id="L257" title="All 4 branches missed.">        if (this.clave == null || this.clave.equals(&quot;&quot;)) {</span>
+<span class="nc" id="L258">            throw new Exception(&quot;Articulo.eliminar: error de programación, faltan datos&quot;);</span>
+	}
+	else {
+<span class="nc" id="L261">            sQuery = &quot;update articulo &quot; +</span>
+                    &quot;set bajaLogica = 1 where clave='&quot;+this.clave + &quot;';&quot;;
+
+            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
+              supone que ya viene conectado*/
+<span class="nc bnc" id="L266" title="All 2 branches missed.">            if (oAD == null){</span>
+<span class="nc" id="L267">                oAD = new AccesoDatos();</span>
+<span class="nc" id="L268">		oAD.conectar();</span>
+<span class="nc" id="L269">		nRet = oAD.ejecutarComando(sQuery);</span>
+<span class="nc" id="L270">		oAD.desconectar();</span>
+<span class="nc" id="L271">                oAD = null;</span>
+            }
+            else {
+<span class="nc" id="L274">                oAD.conectar();</span>
+<span class="nc" id="L275">		nRet = oAD.ejecutarComando(sQuery);</span>
+<span class="nc" id="L276">                oAD.desconectar();</span>
+<span class="nc" id="L277">                oAD = null;</span>
+            }
+	}
+<span class="nc" id="L280">        return nRet;</span>
+    }
+    
+    public boolean isDisponible() {
+<span class="nc bnc" id="L284" title="All 4 branches missed.">        return (this.fechaSalida.before(new java.util.GregorianCalendar().getTime()) &amp;&amp; this.existencia &gt; 0);</span>
+    }
+    public boolean isPublicado() {
+<span class="nc" id="L287">        return this.fechaSalida.before(new java.util.GregorianCalendar().getTime());</span>
+    }
+    
+<span class="nc" id="L290">    private String msg = &quot;Apartar&quot;;</span>
+    private String idChck;
+    
+    public String getMsg() {
+<span class="nc bnc" id="L294" title="All 2 branches missed.">        if(isDisponible())</span>
+<span class="nc" id="L295">            msg = &quot;Agregar al carrito&quot;;</span>
+<span class="nc" id="L296">        return msg;</span>
+    }
+    public String getChk() {
+<span class="nc bnc" id="L299" title="All 2 branches missed.">        if(isDisponible())</span>
+<span class="nc" id="L300">            idChck = &quot;cbCantidad&quot;;</span>
+        else
+<span class="nc" id="L302">            idChck = &quot;cbApartado&quot;;</span>
+<span class="nc" id="L303">        return idChck;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
