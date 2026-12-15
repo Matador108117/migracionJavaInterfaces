@@ -1,4 +1,0 @@
-# Copiar a .sdkmanrc y reemplazar el valor Java por un identificador
-# real obtenido con: sdk list java
-java=<identificador-exacto-jdk-17>
-maven=3.10.3

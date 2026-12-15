@@ -25,6 +25,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 - MIG-06: se corrigieron las rutas de imágenes estáticas y de artículos sin cambiar nombres almacenados, SQL ni lógica; `GlassFishFlowIT` valida que las imágenes renderizadas se sirven y decodifican. Permanecen documentados los recursos originales ausentes `office2010.jpg` y `main.jpg`.
 
 ### Removed
+- Se eliminó la copia redundante del kit de migración, ya que las instrucciones vigentes y la guía de uso están en la raíz del repositorio.
 
 ### Build/Deployment
 - MIG-06: se redesplegó el WAR corregido en Eclipse GlassFish 7.1.1; las vistas afectadas responden y las imágenes existentes cargan desde el contexto de la aplicación.
