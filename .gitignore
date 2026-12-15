@@ -1,2 +1,6 @@
 proyectoUII/dist/*
 proyectoUII/build/*
+
+# Maven build output
+/target/
+**/target/

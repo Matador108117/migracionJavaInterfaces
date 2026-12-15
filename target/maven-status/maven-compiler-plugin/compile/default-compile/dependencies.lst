@@ -1,7 +1,0 @@
-classpath:/home/matador1081/.m2/repository/javax/servlet/javax.servlet-api/3.0.1/javax.servlet-api-3.0.1.jar	85353:1310499652000
-classpath:/home/matador1081/.m2/repository/javax/servlet/jsp/javax.servlet.jsp-api/2.2.1/javax.servlet.jsp-api-2.2.1.jar	53124:1311192093000
-classpath:/home/matador1081/Documentos/semester/sistemas web/migracion/Proyecto/proyectoUII/lib/jsf-api-2.1.1-FCS.jar	612435:1797306875973
-classpath:/home/matador1081/Documentos/semester/sistemas web/migracion/Proyecto/proyectoUII/lib/jsf-impl-2.1.1-FCS.jar	1899041:1797306875974
-classpath:/home/matador1081/Documentos/semester/sistemas web/migracion/Proyecto/proyectoUII/lib/jstl-1.1.2.jar	20512:1797306875975
-classpath:/home/matador1081/Documentos/semester/sistemas web/migracion/Proyecto/proyectoUII/lib/standard-1.1.2.jar	388851:1797306875976
-classpath:/home/matador1081/.m2/repository/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar	1223422:1795443067000
