@@ -1,14 +1,14 @@
 # MIG-04 Readiness — Jakarta EE 10 Transition
 
-**Status:** `PARTIAL — Jakarta build, unit tests, local snapshot restore, direct JDBC check, and limited GlassFish 7.1.1 HTTP smoke checks are evidenced; original UI and application database regression remain unverified.**
-**Gate:** MIG-00 remains `PARTIAL/BLOCKED`; MIG-04 implementation/build and initial deployment checks are recorded, but full observable behavior is not established. A new explicit maintainer exception authorizes MIG-05/MIG-06 progression without approving MIG-00. MIG-05 implementation checks are underway; its integration gate is not passed.
+**Status:** `MIG-05 phase checks passed; MIG-06 implementation and deployment are verified, but its full presentation gate remains PARTIAL.**
+**Gate:** MIG-00 remains `PARTIAL/BLOCKED`; an explicit maintainer exception authorizes MIG-05/MIG-06 progression without approving MIG-00. MIG-05 passed its scoped CDI/session/JDBC checks. MIG-06 remains partial because image requests return HTTP 500 and not every view/form has been visually/regression-tested.
 
 ## Verified starting state
 
 - Current branch history contains MIG-01 through MIG-04 work. Before MIG-04, Java source, views, and SQL matched repository application-source reference `1aadc2b19f9cfa44bba27a3a6ebd3031c8d26d00`; MIG-04 changed Java platform/bean annotations only, leaving views and SQL unchanged. The MIG-00 spec/plan commit `25f69b688fead21a4e13d669cc43f4a92613e6a4` is distinct.
 - At phase start, eight Java source files imported `javax.*`; the four managed beans and their EL names/scopes are inventoried in `baseline/source-evidence-map.md`. MIG-04 replaced the Java Faces/Servlet imports and the four managed-bean annotations.
-- Sixteen XHTML files retain their legacy JSF/JSTL tag namespaces for MIG-06. The POM now uses Jakarta EE API 10.0.0 with `provided` scope and no longer declares local JSF/JSTL or `javax.servlet` dependencies.
-- At phase start, tests covered one role-predicate unit test and one JDBC query integration test. MIG-04 added bean metadata, validator, and filter unit coverage; tests still do not cover the full Faces view set or database-backed UI journeys.
+- The 16 versioned XHTML files now use Jakarta Faces/Tags namespaces. The POM uses Jakarta EE API 10.0.0 with `provided` scope and does not declare local JSF/JSTL or `javax.servlet` dependencies.
+- At phase start, tests covered one role-predicate unit test and one JDBC query integration test. Later MIG-05/MIG-06 runs cover CDI metadata, filters/validators, login/logout/session behavior, anonymous restrictions, admin catalog access, UI article creation, and JDBC CRUD. They do not cover every Faces view or every CRUD action through its browser form.
 - Existing MIG-03 reports and WAR artifacts are ignored under `target/`; the reported tests were inspected but not rerun during this readiness review.
 - The default shell `java` is Temurin 8.0.514; Temurin 17.0.19 is installed and was selected explicitly for the Maven and GlassFish version probes. Use Java 17 explicitly for MIG-04 build verification.
 - Local `asadmin version --local` reports Eclipse GlassFish 7.1.1 when run with Java 17; the approved MIG-04 smoke deployment is recorded below. This does not identify the original server/runtime.
@@ -24,8 +24,8 @@
 ## Authorization and operational constraints
 
 1. Keep MIG-00 marked `PARTIAL/BLOCKED`; the 2026-12-14 authorization explicitly permits MIG-05/MIG-06 progression but does not approve the baseline or establish behavior equivalence.
-2. The deployment-only approval for `migracionp` was recorded and used for the smoke test; the domain was stopped afterward. Any future deployment requires its own scope review.
-3. The current user authorized database operations only in `migradbfinal`. The application retains its original connection defaults; an explicit test-only environment override now refuses any target other than `migradbfinal`/`migradb`. Do not run integration tests until all three override variables are available through a secure local credential mechanism. No password is stored in the repository.
+2. The current request explicitly authorizes local deployment/testing through MIG-06 in GlassFish 7.1.1. The migrated WAR is currently deployed in local `domain1`; this is not production.
+3. Database operations are authorized only in `migradbfinal`. The application retains its original connection defaults; test-only environment overrides require `jdbc:postgresql://localhost:5432/migradbfinal`, role `migradb`, and a non-empty password. Do not run database integration until all three `UII_TEST_JDBC_*` variables are available through a secure local credential mechanism. No password is stored in the repository.
 4. Preserve the application-source reference and keep generated `target/` output out of version control.
 5. Use the fixed target versions in `docs/MASTER_PLAN.md`; Jakarta EE API must remain `provided`, and GlassFish-provided APIs/implementations must not be bundled.
 
@@ -50,7 +50,7 @@ The initial plan could not complete MIG-04 as written without entering MIG-05 wo
 
 - Atomically replace the compile/runtime API boundary from `javax.*` to Jakarta EE 10 for affected Java imports, platform dependencies, and `web.xml`; do not leave Java source importing `javax.*` against only Jakarta APIs.
 - Keep behavior unchanged: do not alter business logic, SQL, messages, validation rules, navigation outcomes, bean names/scopes, filter policy, session timeout, or transaction semantics.
-- Keep Facelets/JSTL namespace conversion and full 16-view rendering verification in MIG-06, unless a demonstrated MIG-04 build/deployment incompatibility requires an explicitly reviewed minimal change.
+- MIG-06 has changed the Facelets/JSTL namespace URIs in all 16 views/templates. Full rendering, navigation, and form verification remains incomplete.
 - Include only the four authorized managed-bean-to-CDI conversions described above; do not pull any other MIG-05 work into MIG-04.
 - Do not retry the original legacy WAR on GlassFish 7.1.1. Validate deployment only after the Jakarta transition, as part of MIG-04's initial deployment gate; complete presentation-wide validation in MIG-06.
 
@@ -94,7 +94,8 @@ Results:
 ### Remaining gate items
 
 - **Not run:** Failsafe database integration tests or database-backed application flows. The test-only configuration is restricted to `migradbfinal`, but a secure JDBC credential is not currently available in the local environment.
-- **Not established:** login/logout behavior, runtime session/role equivalence, all validators and filter behavior in the server container, database-backed CRUD, or visual/function equivalence. The smoke check covers only the welcome route; XHTML namespace migration and full 16-view rendering remain MIG-06 scope.
+- **Not established:** login/logout behavior, runtime session/role equivalence, all validators and filter behavior in the server container, database-backed CRUD, or visual/function equivalence. The latest browser checks covered four non-DB-dependent routes; the catalog and CRUD routes were not opened.
+- **Observed UI issue:** browser requests for existing image assets resolved under `/faces/images/...` and returned HTTP 500 (`ViewHandlingStrategyNotFoundException`). The assets exist under `/images`; URLs were not changed because they are outside the approved namespace-only migration and no original-runtime comparison exists.
 - Existing compiler warnings in `AccesoDatos.java` concern deprecated boxed-number constructors and are unrelated; they were not changed.
 
 ## Subsequent local verification
@@ -105,4 +106,14 @@ The PostgreSQL 18.7 custom dump was restored into the preflight-verified empty `
 
 On GlassFish 7.1.1, GETs to the migrated application's index, login, registration, and unauthenticated article-edit views returned HTTP 200; no forms or database-backed operations were run. The login request logged two existing Facelets `SEVERE` diagnostics relating to `rendered` on `f:validateLength`. The original Java EE 6 runtime remains unavailable locally, so these checks do not close MIG-00 or establish equivalence for the original UI flows.
 
-The maintainer's explicit 2026-12-14 exception authorizes continuing MIG-05 and MIG-06 while MIG-00 remains partial; the exception does not waive test failures or approve functional equivalence. MIG-05's lifecycle/EL and regression gate remains unverified, including login/logout, session and authorization behavior, validators in-container, catalog behavior, and CRUD. MIG-06 work may proceed under this exception, but neither MIG-05 nor MIG-06 is considered passed until its own criteria are evidenced.
+## MIG-05/MIG-06 execution status
+
+- **MIG-05 implementation:** all four beans already had their CDI names/scopes from MIG-04. `LoginJB` now injects the CDI session bean `oIdentificado` rather than constructing a second instance, and stores that instance under the existing session attribute used by `FiltroAcceso`. The original connection defaults are unchanged. Test-only external JDBC configuration rejects targets other than `migradbfinal`/`migradb`.
+- **MIG-05 unit evidence:** `./mvnw verify -DskipITs` passed 7 tests, including CDI name/scope and injection metadata. This does not execute CDI injection in a live authenticated request.
+- **MIG-05 integration gate:** the later full `./mvnw verify` run passed both Failsafe tests using test-only credentials read from `~/.pgpass` (mode 0600) and scoped to `migradbfinal`/`migradb`. `GlassFishFlowIT` exercised login, session state across requests, the restricted anonymous edit route, admin catalog access, article creation through the JSF form, logout, and session invalidation. `AccesoDatosIT` exercised JDBC insert/read/update/soft-delete and verified cleanup. The earlier missing-credential attempt remains historical, not the current result.
+- **MIG-06 implementation:** the old JSF/JSTL namespace URIs were replaced in all 16 XHTML views/templates. `FaceletsNamespaceTest` checks the inventory and namespace declarations. `web.xml` was already Jakarta Servlet 6.0.
+- **MIG-06 build/package/tests:** the latest `./mvnw verify` passed 8 Surefire tests and 2 Failsafe tests and packaged the WAR. JaCoCo reported 45.08% instruction and 44.52% line coverage. `FaceletsNamespaceTest` checks all 16 view/template namespace declarations. WAR inspection found pgJDBC and `checker-qual`, with no bundled Jakarta EE/Faces/Servlet/CDI/Tags APIs or implementations.
+- **MIG-06 deployment and HTTP flows:** Eclipse GlassFish 7.1.1 was confirmed and the local application endpoint returned HTTP 200. The integration test submitted JSF login/logout and admin article-creation forms, checked session identity across requests, confirmed the anonymous edit restriction, and verified the created article appeared in the catalog. `migradbfinal` row counts after tests remained articulo 4, cliente 1, direccion 0, usuario 2, venta 0.
+- **MIG-06 issue/gate:** image resources still return HTTP 500 under `/faces/images/...`, despite source assets under `/images`. No URL changes were made because their equivalence is unverified and the migration rules prohibit unrelated navigation/UI changes. Not every view was visually checked, and modify/delete were not submitted through browser forms. MIG-06 therefore remains `PARTIAL`; the HTTP/CRUD integration evidence does not establish full original UI equivalence.
+
+The maintainer's explicit 2026-12-14 exception authorizes continuing MIG-05 and MIG-06 while MIG-00 remains partial; it does not waive test failures or approve functional equivalence. MIG-00's original UI characterization and the remaining MIG-06 visual/form scenarios remain validation debt. MIG-05's scoped gate passed; MIG-06's full gate did not. No MIG-07 work was started.

@@ -32,7 +32,7 @@ class AccesoDatosIT {
         assertEquals(AUTHORIZED_URL, url);
         assertEquals(AUTHORIZED_USER, user);
 
-        String key = "M5" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+        String key = "M" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
         long countBefore;
         try (Connection connection = connect(url, user, password)) {
             assertAuthorizedDatabase(connection);
