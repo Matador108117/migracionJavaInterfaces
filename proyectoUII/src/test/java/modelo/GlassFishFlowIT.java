@@ -107,6 +107,10 @@ class GlassFishFlowIT {
             assertContains(catalog.body(), "Eliminar");
             assertRenderedImagesLoad(client, catalog.body());
 
+            HttpResponse<String> staticCatalog = get(client, "faces/consultarCatalogo_1.xhtml");
+            assertContains(staticCatalog.body(), "Office 2010");
+            assertRenderedImagesLoad(client, staticCatalog.body());
+
             HtmlForm modifyForm = findForm(catalog.body(),
                     form -> form.submitButtons.stream().anyMatch(button -> button.value.equals("Modificar")));
             HttpResponse<String> detailPage = submit(client, modifyForm, "Modificar");
