@@ -23,6 +23,5 @@ For each phase, report the diff, test evidence, baseline comparison, risks, and 
 
 
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+For MIG-00, read `specs/001-functional-baseline/plan.md` and apply the documentation-only baseline characterization scope.
 <!-- SPECKIT END -->

@@ -5,7 +5,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 ## [Unreleased]
 
 ### Added
-- Pendiente: registrar la línea base funcional y las pruebas de caracterización antes de iniciar la migración.
+- Se añadió la especificación y el plan de caracterización documental MIG-00 para la línea base funcional.
 
 ### Changed
 
