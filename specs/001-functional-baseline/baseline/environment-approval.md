@@ -47,5 +47,5 @@ The following local tool availability is not evidence of the approved original a
 
 These values describe the current agent environment and must not be treated as JDK, PostgreSQL target, application server, or deployed-database baseline evidence.
 
-The conflicting case record is retained and is not upgraded to an approved pass. The deployment-only authorization above is prospective; no application deployment, database operation, snapshot creation, or runtime characterization had been performed when this record was updated.
+The conflicting MIG-00 snapshot record is retained and is not upgraded to an approved pass. The MIG-04 deployment-only action was executed within its approved scope: the WAR was deployed, the welcome route returned HTTP 200, and the domain was stopped afterward. No database connection, data operation, or CRUD flow was performed.
 
