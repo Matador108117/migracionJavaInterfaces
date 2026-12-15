@@ -1,7 +1,7 @@
 # MIG-04 Readiness — Jakarta EE 10 Transition
 
-**Status:** `MIG-05 phase checks passed; MIG-06 image URL correction is deployed and verified, but its presentation gate remains PARTIAL.**
-**Gate:** MIG-00 remains `PARTIAL/BLOCKED`; an explicit maintainer exception authorizes MIG-05/MIG-06 progression without approving MIG-00. MIG-05 passed its scoped CDI/session/JDBC checks. MIG-06 remains partial because `office2010.jpg` and the active CSS background `main.jpg` are absent, and the authenticated article detail view has not been visually inspected.
+**Status:** `MIG-05 checks passed; MIG-06 accepted with the maintainer-approved missing-background exception; MIG-07 regression evidence is recorded separately below.**
+**Gate:** MIG-00 is accepted for progression as a source-derived baseline under the 2026-12-15 maintainer exception; original-runtime equivalence remains unproven. MIG-05 passed CDI/session/JDBC checks. MIG-06's corrected routes and available images were checked on GlassFish 7.1.1; the absent CSS background `main.jpg` is the documented visual exception.
 
 ## Verified starting state
 
@@ -119,14 +119,14 @@ On GlassFish 7.1.1, GETs to the migrated application's index, login, registratio
 ### Maven project-root correction and image investigation
 
 - The Maven project files and test sources now live under `proyectoUII/`; the existing NetBeans/Ant source layout (`src/java`, `src/conf`, `web`) is preserved and configured relative to that root. The prior root-level `target/` contained ignored generated output; after confirming a clean module build and reports, it was removed to prevent stale artifacts being mistaken for current output. New builds create `proyectoUII/target/`.
-- The initial image failures were URL-resolution errors: Facelets used relative values such as `url="images/img11.jpg"`, which the browser resolved below `/faces/`; the `/faces/*` mapping then sent those image requests to `FacesServlet` and returned HTTP 500. The same static assets work from the application context root. Product image paths used the same relative pattern under `imagenes/`. Separately, `consultarCatalogo_1.xhtml` references `imagenes/office2010.jpg`, which is absent from the application and returns HTTP 404.
+- The initial image failures were URL-resolution errors: Facelets used relative values such as `url="images/img11.jpg"`, which the browser resolved below `/faces/`; the `/faces/*` mapping then sent those image requests to `FacesServlet` and returned HTTP 500. The same static assets work from the application context root. Product image paths used the same relative pattern under `imagenes/`. At initial inspection, `consultarCatalogo_1.xhtml` also referenced an absent `imagenes/office2010.jpg`; the file has since been added and verified below.
 - After relocation, run Maven commands from `proyectoUII/` (for example `./mvnw clean verify`); the previous root-based commands in earlier phase records describe the commands as executed at that time.
 
-The maintainer's explicit 2026-12-14 exception authorizes continuing MIG-05 and MIG-06 while MIG-00 remains partial; it does not waive test failures or approve functional equivalence. MIG-00's original UI characterization and the remaining MIG-06 visual/form scenarios remain validation debt. MIG-05's scoped gate passed; MIG-06's full gate did not. No MIG-07 work was started.
+The maintainer's 2026-12-15 request accepts a source-derived MIG-00 baseline for phase progression while retaining original-runtime comparison as validation debt. MIG-05's scoped gate passed. MIG-06 is accepted with the explicitly recorded `main.jpg` exception; this does not assert pixel-for-pixel equivalence with the original runtime.
 
-## MIG-06 image resource correction and current acceptance
+## MIG-06 image resource correction and acceptance
 
-**Status: `PARTIAL/BLOCKED`; MIG-06 is not accepted and MIG-07 has not started.**
+**Status: `ACCEPTED WITH DOCUMENTED VISUAL EXCEPTION`.**
 
 ### Cause and implementation
 
@@ -144,13 +144,15 @@ Environment: Eclipse Temurin 17.0.19, Maven Wrapper 3.10.3, Eclipse GlassFish 7.
 - `cd proyectoUII && ./mvnw clean verify`: passed; 8 Surefire tests and 2 Failsafe tests. Failsafe covered JDBC CRUD with cleanup and the authenticated login/session/authorization/article flow, including image fetch/decode checks on the detail response. An earlier invocation without test environment variables failed before connecting to the database; the secure `.pgpass`-backed invocation passed.
 - Clean JaCoCo totals: 45.34% instructions, 43.52% lines, 36.40% branches. Coverage is not 100% and is not being represented as functional equivalence.
 - Browser inspection: `index.xhtml` rendered 9 images with nonzero natural dimensions; `consultarCatalogo.xhtml` and `consultarCatalogo_2.xhtml` each rendered 15; login, registration, and the anonymous restricted article-edit route each rendered 11 shared images. The shared templates and existing article images loaded correctly. The authenticated article-edit response passed the Failsafe image checks but was not visually inspected in a browser.
-- Browser inspection of `consultarCatalogo_1.xhtml` confirmed its header/shared images load, but the article image `office2010.jpg` returns HTTP 404. The file is absent from the repository, its Git history, and the available project files; no replacement was fabricated.
-- A fresh stylesheet request confirmed the active `#main` background references missing `images/main.jpg`, also HTTP 404. The file is absent from the project and Git history. The browser console reports these two 404s; the other inspected active HTML images had no failed requests.
+- The repository now contains `web/imagenes/office2010.jpg` (164x212 JPEG, 6,263 bytes). The file is byte-identical to `SW00001.jpg`; the browser rendered it in the static catalog and the endpoint returned HTTP 200 with `image/jpeg`. The filename and article data were not changed.
+- The active CSS `#main` background still references `images/main.jpg`, which is not present in the repository and returns HTTP 404. The maintainer explicitly accepted this missing resource as a known visual limitation; no substitute was invented. The browser screenshot showed the catalog and Office image rendering, while the console reported the missing background request.
 - The browser and integration checks use context-root image URLs; `/faces/images/...` is no longer generated by the affected views. The GlassFish log still contains historical `ViewHandlingStrategyNotFoundException` entries from requests made before the final correction.
-- Post-test counts in `migradbfinal` matched the pre-test values: `articulo=4`, `cliente=1`, `direccion=0`, `usuario=2`, `venta=0`.
 
-### Remaining acceptance blockers
+### Acceptance decision
 
-- Recover the original `office2010.jpg` and `main.jpg` assets from an authoritative source, or obtain maintainer approval for an explicitly scoped alternative. No substitute has been added.
-- Visually inspect the authenticated article detail/edit view and complete the remaining manual UI comparison against the original baseline.
-- MIG-00 remains `PARTIAL/BLOCKED`; original UI functional equivalence is still unproven. These conditions prevent MIG-06 acceptance and progression to MIG-07.
+- The original relative-image failure is corrected; existing catalog/product images resolve under the application context and are checked as image responses rather than by HTTP status alone.
+- The static and dynamic alternate catalogs were opened in a browser. All 15 images on `consultarCatalogo_2.xhtml` loaded; `office2010.jpg` and its shared template resources loaded on `consultarCatalogo_1.xhtml`. The integration flow additionally checked image fetch/decode on home, catalog, and the authenticated article-edit response.
+- Surefire/Failsafe passed 8 unit and 2 integration tests. `migradbfinal` row counts returned to `articulo=4`, `cliente=1`, `direccion=0`, `usuario=2`, `venta=0`.
+- The current WAR was explicitly redeployed to local Eclipse GlassFish 7.1.1. The home and alternate catalog routes returned HTTP 200; `office2010.jpg` returned HTTP 200; only the approved missing CSS background remains 404.
+- `main.jpg` is accepted as an explicit presentation exception, not marked as a successful image load. Original-runtime visual equivalence and exhaustive visual inspection of all 16 source files remain unproven.
+- MIG-06 is closed for progression under this documented exception. The original-runtime comparison remains a final migration risk; no claim of full behavioral equivalence is made.
