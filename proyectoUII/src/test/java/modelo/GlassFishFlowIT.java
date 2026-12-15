@@ -128,7 +128,7 @@ class GlassFishFlowIT {
             HtmlForm articleForm = findForm(editPage.body(),
                     form -> form.values.keySet().stream().anyMatch(name -> name.endsWith(":txtClave")));
             articleForm.setFieldEndingWith(":txtClave", articleKey);
-            articleForm.setFieldEndingWith(":txtNombre", "MIG-06 UI test article");
+            articleForm.setFieldEndingWith(":txtNombre", "MIG-07 UI regression article");
             articleForm.setFieldEndingWith(":txtMarca", "migration-test");
             articleForm.setFieldEndingWith(":txtCategoria", "test");
             articleForm.setFieldEndingWith(":txtPrecio", "1.25");
@@ -139,8 +139,44 @@ class GlassFishFlowIT {
             articleForm.setFieldEndingWith(":txtDescripcion", "Temporary UI integration record");
             HttpResponse<String> addedArticle = submit(client, articleForm, "Agregar");
             assertEquals(200, addedArticle.statusCode());
-            assertContains(addedArticle.body(), "MIG-06 UI test article");
+            assertContains(addedArticle.body(), "MIG-07 UI regression article");
             assertContains(addedArticle.body(), articleKey);
+
+            catalog = get(client, "faces/consultarCatalogo.xhtml");
+            HtmlForm catalogActions = findForm(catalog.body(),
+                    form -> form.submitButtons.stream().anyMatch(button -> button.value.equals("Modificar")));
+            SubmitButton modifyArticle = findSubmitButtonAfter(catalog.body(), articleKey, "Modificar");
+            HttpResponse<String> articleDetails = submit(client, catalogActions, modifyArticle);
+            assertEquals(200, articleDetails.statusCode());
+            assertContains(articleDetails.body(), articleKey);
+
+            HtmlForm updateForm = findForm(articleDetails.body(),
+                    form -> form.values.keySet().stream().anyMatch(name -> name.endsWith(":txtNombre")));
+            updateForm.setFieldEndingWith(":txtNombre", "MIG-07 UI regression article updated");
+            HttpResponse<String> updatedArticle = submit(client, updateForm, "Modificar");
+            assertEquals(200, updatedArticle.statusCode());
+            assertContains(updatedArticle.body(), "MIG-07 UI regression article updated");
+            try (Connection connection = connect(url, user, jdbcPassword)) {
+                assertAuthorizedDatabase(connection);
+                assertEquals("MIG-07 UI regression article updated", articleName(connection, articleKey));
+            }
+
+            catalog = get(client, "faces/consultarCatalogo.xhtml");
+            catalogActions = findForm(catalog.body(),
+                    form -> form.submitButtons.stream().anyMatch(button -> button.value.equals("Eliminar")));
+            SubmitButton deleteArticle = findSubmitButtonAfter(catalog.body(), articleKey, "Eliminar");
+            HttpResponse<String> deleteDetails = submit(client, catalogActions, deleteArticle);
+            assertEquals(200, deleteDetails.statusCode());
+            assertContains(deleteDetails.body(), "MIG-07 UI regression article updated");
+            HtmlForm deleteForm = findForm(deleteDetails.body(),
+                    form -> form.submitButtons.stream().anyMatch(button -> button.value.equals("Eliminar")));
+            HttpResponse<String> deletedArticle = submit(client, deleteForm, "Eliminar");
+            assertEquals(200, deletedArticle.statusCode());
+            assertFalse(deletedArticle.body().contains(articleKey));
+            try (Connection connection = connect(url, user, jdbcPassword)) {
+                assertAuthorizedDatabase(connection);
+                assertEquals(1, softDeletedArticleCount(connection, articleKey));
+            }
 
             HtmlForm menuForm = findForm(index.body(), form -> form.id != null);
             HttpResponse<String> logoutResult = submitLink(client, index.body(), menuForm, "Logout");
@@ -182,9 +218,29 @@ class GlassFishFlowIT {
                 .filter(candidate -> candidate.value.equals(buttonValue))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("Expected form submit button was not rendered"));
+        return submit(client, form, button);
+    }
+
+    private static HttpResponse<String> submit(
+            HttpClient client, HtmlForm form, SubmitButton button) throws Exception {
         Map<String, String> fields = new LinkedHashMap<>(form.values);
         fields.put(button.name, button.value);
         return post(client, form.action, fields);
+    }
+
+    private static SubmitButton findSubmitButtonAfter(String html, String marker, String buttonValue) {
+        int markerIndex = html.indexOf(marker);
+        assertTrue(markerIndex >= 0, "Expected article marker was not rendered");
+        Matcher inputs = INPUT_PATTERN.matcher(html);
+        inputs.region(markerIndex, html.length());
+        while (inputs.find()) {
+            String attributes = inputs.group(1);
+            if ("submit".equalsIgnoreCase(attribute(attributes, "type"))
+                    && buttonValue.equals(attribute(attributes, "value"))) {
+                return new SubmitButton(attribute(attributes, "name"), buttonValue);
+            }
+        }
+        throw new AssertionError("Expected article action button was not rendered after its article marker");
     }
 
     private static HttpResponse<String> submitLink(
@@ -357,6 +413,28 @@ class GlassFishFlowIT {
             if (key != null) {
                 statement.setString(1, key);
             }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                assertTrue(resultSet.next());
+                return resultSet.getLong(1);
+            }
+        }
+    }
+
+    private static String articleName(Connection connection, String key) throws SQLException {
+        try (PreparedStatement statement =
+                     connection.prepareStatement("SELECT nombre FROM articulo WHERE clave = ?")) {
+            statement.setString(1, key);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                assertTrue(resultSet.next());
+                return resultSet.getString(1);
+            }
+        }
+    }
+
+    private static long softDeletedArticleCount(Connection connection, String key) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT count(*) FROM articulo WHERE clave = ? AND bajalogica = 1")) {
+            statement.setString(1, key);
             try (ResultSet resultSet = statement.executeQuery()) {
                 assertTrue(resultSet.next());
                 return resultSet.getLong(1);

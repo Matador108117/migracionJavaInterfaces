@@ -1,14 +1,14 @@
 # MIG-04 Readiness — Jakarta EE 10 Transition
 
-**Status:** `MIG-05 checks passed; MIG-06 accepted with the maintainer-approved missing-background exception; MIG-07 regression evidence is recorded separately below.**
-**Gate:** MIG-00 is accepted for progression as a source-derived baseline under the 2026-12-15 maintainer exception; original-runtime equivalence remains unproven. MIG-05 passed CDI/session/JDBC checks. MIG-06's corrected routes and available images were checked on GlassFish 7.1.1; the absent CSS background `main.jpg` is the documented visual exception.
+**Status:** `MIG-05 checks passed; MIG-06 accepted with the maintainer-approved missing-background exception; MIG-07 is closed with documented baseline and visual exceptions.**
+**Gate:** MIG-00 is accepted for progression as a source-derived baseline under the 2026-12-15 maintainer exception; original-runtime equivalence remains unproven. MIG-05 passed CDI/session/JDBC checks. MIG-06's corrected routes and available images were checked on GlassFish 7.1.1; the absent CSS background `main.jpg` is the documented visual exception. See [MIG-07 acceptance](./MIG-07_ACCEPTANCE.md).
 
 ## Verified starting state
 
 - Current branch history contains MIG-01 through MIG-04 work. Before MIG-04, Java source, views, and SQL matched repository application-source reference `1aadc2b19f9cfa44bba27a3a6ebd3031c8d26d00`; MIG-04 changed Java platform/bean annotations only, leaving views and SQL unchanged. The MIG-00 spec/plan commit `25f69b688fead21a4e13d669cc43f4a92613e6a4` is distinct.
 - At phase start, eight Java source files imported `javax.*`; the four managed beans and their EL names/scopes are inventoried in `baseline/source-evidence-map.md`. MIG-04 replaced the Java Faces/Servlet imports and the four managed-bean annotations.
 - The 16 versioned XHTML files now use Jakarta Faces/Tags namespaces. The POM uses Jakarta EE API 10.0.0 with `provided` scope and does not declare local JSF/JSTL or `javax.servlet` dependencies.
-- At phase start, tests covered one role-predicate unit test and one JDBC query integration test. Later MIG-05/MIG-06 runs cover CDI metadata, filters/validators, login/logout/session behavior, anonymous restrictions, admin catalog access, UI article creation, and JDBC CRUD. They do not cover every Faces view or every CRUD action through its browser form.
+- At phase start, tests covered one role-predicate unit test and one JDBC query integration test. Later MIG-05/MIG-06/MIG-07 runs cover CDI metadata, filters/validators, login/logout/session behavior, anonymous restrictions, admin catalog access, UI article insert/update/logical-delete, and JDBC CRUD. Not every Faces view or every original-runtime behavior has been compared.
 - Existing MIG-03 reports and WAR artifacts are ignored under `target/`; the reported tests were inspected but not rerun during this readiness review.
 - The default shell `java` is Temurin 8.0.514; Temurin 17.0.19 is installed and was selected explicitly for the Maven and GlassFish version probes. Use Java 17 explicitly for MIG-04 build verification.
 - Local `asadmin version --local` reports Eclipse GlassFish 7.1.1 when run with Java 17; the approved MIG-04 smoke deployment is recorded below. This does not identify the original server/runtime.
@@ -156,3 +156,7 @@ Environment: Eclipse Temurin 17.0.19, Maven Wrapper 3.10.3, Eclipse GlassFish 7.
 - The current WAR was explicitly redeployed to local Eclipse GlassFish 7.1.1. The home and alternate catalog routes returned HTTP 200; `office2010.jpg` returned HTTP 200; only the approved missing CSS background remains 404.
 - `main.jpg` is accepted as an explicit presentation exception, not marked as a successful image load. Original-runtime visual equivalence and exhaustive visual inspection of all 16 source files remain unproven.
 - MIG-06 is closed for progression under this documented exception. The original-runtime comparison remains a final migration risk; no claim of full behavioral equivalence is made.
+
+## MIG-07 regression and closeout
+
+MIG-07 is closed with the exceptions and evidence documented in [MIG-07_ACCEPTANCE.md](./MIG-07_ACCEPTANCE.md). The final clean suite passed 8 Surefire and 2 Failsafe tests, including browser-form article insert/update/logical-delete and JDBC CRUD in `migradbfinal`. The current WAR is deployed on Eclipse GlassFish 7.1.1; a rollback rehearsal to the prior committed WAR and restoration of the current WAR both returned HTTP 200. JaCoCo coverage is 45.34% instructions, 43.52% lines, and 36.40% branches. Original-runtime equivalence remains unverified under the accepted MIG-00 exception.

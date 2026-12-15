@@ -8,7 +8,7 @@ This matrix separates outcomes inferred from the repository from outcomes observ
 | Login success/failure/error | Login validates submitted credentials and updates identity state on success | Successful login with temporary test account passed through Failsafe; failure/error messages not exercised | Not run |
 | Logout/session invalidation | Logout clears the authenticated session state | Logout and subsequent anonymous requests passed; 30-minute timeout was not waited out | Not run |
 | Catalog display | Catalog lists articles and exposes controls according to identity/role | Admin catalog rendered, expected controls appeared, product images were fetched and decoded | Not run |
-| Administrator add/modify/delete | Editor dispatches insert, modify, and delete through `EdicionArticulo.almacena` | UI insert passed; JDBC integration passed insert/read/update/logical-delete. Browser-form update/delete not submitted | Not run |
+| Administrator add/modify/delete | Editor dispatches insert, modify, and delete through `EdicionArticulo.almacena` | MIG-07 Failsafe passed UI insert, update, and logical delete with database assertions and cleanup; JDBC integration also passed insert/read/update/logical-delete | Not run |
 | Client catalog controls | Quantity/checkbox controls are rendered for a client | No confirmed action handler; purchase was not submitted | Not run |
 | Client registration | Registration form invokes `clienteRegistrado` | GET rendered; submit not tested; matching action/destination unresolved | Not run |
 | Alternate catalog static | `consultarCatalogo_1.xhtml` renders its static Office 2010 listing | Browser rendered the view; `office2010.jpg` loaded as a 164x212 JPEG | Not run |
