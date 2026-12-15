@@ -17,15 +17,43 @@ import java.util.Vector;
  */
 public final class AccesoDatos {
 
+    private static final String TEST_JDBC_URL_ENV = "UII_TEST_JDBC_URL";
+    private static final String TEST_JDBC_USER_ENV = "UII_TEST_JDBC_USER";
+    private static final String TEST_JDBC_PASSWORD_ENV = "UII_TEST_JDBC_PASSWORD";
+    private static final String AUTHORIZED_TEST_JDBC_URL =
+            "jdbc:postgresql://localhost:5432/migradbfinal";
+    private static final String AUTHORIZED_TEST_JDBC_USER = "migradb";
+
     private static String sUrl = null;  // sUrl de conexión
     private static String sUsr = null; // Usuario
     private static String sPwd = null;  // Contraseña
     private java.sql.Connection oConexion;  // La conexión
     
    public AccesoDatos() throws Exception {
-        sUrl = "jdbc:postgresql://localhost/tiendasw";
-        sUsr = "usrtiendasw";
-        sPwd = "usrtiendasw";
+        String testUrl = System.getenv(TEST_JDBC_URL_ENV);
+        String testUser = System.getenv(TEST_JDBC_USER_ENV);
+        String testPassword = System.getenv(TEST_JDBC_PASSWORD_ENV);
+        boolean hasTestConfiguration =
+                testUrl != null || testUser != null || testPassword != null;
+
+        if (hasTestConfiguration) {
+            if (testUrl == null || testUser == null || testPassword == null
+                    || testUrl.isBlank() || testUser.isBlank() || testPassword.isBlank()) {
+                throw new IllegalStateException("Incomplete external test database configuration");
+            }
+            if (!AUTHORIZED_TEST_JDBC_URL.equals(testUrl)
+                    || !AUTHORIZED_TEST_JDBC_USER.equals(testUser)) {
+                throw new IllegalStateException(
+                        "External test database configuration must target migradbfinal as migradb");
+            }
+            sUrl = testUrl;
+            sUsr = testUser;
+            sPwd = testPassword;
+        } else {
+            sUrl = "jdbc:postgresql://localhost/tiendasw";
+            sUsr = "usrtiendasw";
+            sPwd = "usrtiendasw";
+        }
     }
 
     /**

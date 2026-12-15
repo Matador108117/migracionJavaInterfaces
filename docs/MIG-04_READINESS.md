@@ -1,7 +1,7 @@
 # MIG-04 Readiness — Jakarta EE 10 Transition
 
 **Status:** `PARTIAL — Jakarta build, unit tests, local snapshot restore, direct JDBC check, and limited GlassFish 7.1.1 HTTP smoke checks are evidenced; original UI and application database regression remain unverified.**
-**Gate:** MIG-00 remains `PARTIAL/BLOCKED`; MIG-04 implementation/build and initial deployment checks are recorded, but full observable behavior is not established. MIG-05 has not started.
+**Gate:** MIG-00 remains `PARTIAL/BLOCKED`; MIG-04 implementation/build and initial deployment checks are recorded, but full observable behavior is not established. A new explicit maintainer exception authorizes MIG-05/MIG-06 progression without approving MIG-00. MIG-05 implementation checks are underway; its integration gate is not passed.
 
 ## Verified starting state
 
@@ -23,9 +23,9 @@
 
 ## Authorization and operational constraints
 
-1. Retain the recorded, scoped maintainer approval of conditional MIG-00 progression. Keep MIG-00 marked `PARTIAL/BLOCKED`; do not convert the exception into a baseline pass.
+1. Keep MIG-00 marked `PARTIAL/BLOCKED`; the 2026-12-14 authorization explicitly permits MIG-05/MIG-06 progression but does not approve the baseline or establish behavior equivalence.
 2. The deployment-only approval for `migracionp` was recorded and used for the smoke test; the domain was stopped afterward. Any future deployment requires its own scope review.
-3. The current user authorized local database operations only in `migradbfinal`. The existing application/test JDBC configuration targets a different hard-coded database, so do not run its Failsafe test or database-backed application flows against that configuration. Do not redirect or modify the application's connection as part of this evidence update.
+3. The current user authorized database operations only in `migradbfinal`. The application retains its original connection defaults; an explicit test-only environment override now refuses any target other than `migradbfinal`/`migradb`. Do not run integration tests until all three override variables are available through a secure local credential mechanism. No password is stored in the repository.
 4. Preserve the application-source reference and keep generated `target/` output out of version control.
 5. Use the fixed target versions in `docs/MASTER_PLAN.md`; Jakarta EE API must remain `provided`, and GlassFish-provided APIs/implementations must not be bundled.
 
@@ -43,7 +43,7 @@ The initial plan could not complete MIG-04 as written without entering MIG-05 wo
 - Approval: explicit maintainer response on 2026-12-14.
 - Scope: include only the required conversion of `LoginJB`, `Identificado`, `ConsultaArticulos`, and `EdicionArticulo` from Faces Managed Beans to CDI as part of MIG-04's atomic Jakarta transition.
 - Invariants: preserve EL names, request/session scopes, bean state and serialization, logout/session invalidation, and all business behavior.
-- MIG-05: not started; redefined in `docs/MASTER_PLAN.md` as lifecycle/EL verification only, and remains gated by MIG-04 completion.
+- MIG-05: the four beans were already converted in MIG-04. This phase adds CDI session-bean injection in the login flow and tests the injection metadata; runtime authentication/session and CRUD verification remain blocked pending secure JDBC credentials.
 - The maintainer subsequently approved a deployment-only check in `migracionp`: deploy the WAR, verify startup and a basic HTTP response, and do not configure/connect to or modify any database. A later request separately authorized local verification through MIG-06 and database operations only in `migradbfinal`; it does not authorize access to any other database or production deployment.
 
 ## Planned MIG-04 boundary
@@ -93,7 +93,7 @@ Results:
 
 ### Remaining gate items
 
-- **Not run:** Failsafe database integration tests or database-backed application flows. Although local use of `migradbfinal` is authorized, the existing hard-coded JDBC configuration does not target it and was not changed.
+- **Not run:** Failsafe database integration tests or database-backed application flows. The test-only configuration is restricted to `migradbfinal`, but a secure JDBC credential is not currently available in the local environment.
 - **Not established:** login/logout behavior, runtime session/role equivalence, all validators and filter behavior in the server container, database-backed CRUD, or visual/function equivalence. The smoke check covers only the welcome route; XHTML namespace migration and full 16-view rendering remain MIG-06 scope.
 - Existing compiler warnings in `AccesoDatos.java` concern deprecated boxed-number constructors and are unrelated; they were not changed.
 
@@ -105,4 +105,4 @@ The PostgreSQL 18.7 custom dump was restored into the preflight-verified empty `
 
 On GlassFish 7.1.1, GETs to the migrated application's index, login, registration, and unauthenticated article-edit views returned HTTP 200; no forms or database-backed operations were run. The login request logged two existing Facelets `SEVERE` diagnostics relating to `rendered` on `f:validateLength`. The original Java EE 6 runtime remains unavailable locally, so these checks do not close MIG-00 or establish equivalence for the original UI flows.
 
-MIG-05 has not started. Its lifecycle/EL and regression gate remains unverified, including login/logout, session and authorization behavior, validators in-container, catalog behavior, and CRUD. MIG-06 must not begin until the applicable prior phase gate is approved; no change in this record marks MIG-00 or MIG-05 as passed.
+The maintainer's explicit 2026-12-14 exception authorizes continuing MIG-05 and MIG-06 while MIG-00 remains partial; the exception does not waive test failures or approve functional equivalence. MIG-05's lifecycle/EL and regression gate remains unverified, including login/logout, session and authorization behavior, validators in-container, catalog behavior, and CRUD. MIG-06 work may proceed under this exception, but neither MIG-05 nor MIG-06 is considered passed until its own criteria are evidenced.

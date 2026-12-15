@@ -4,6 +4,7 @@ import modelo.Usuario;
 import java.io.Serializable;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import modelo.Cliente;
@@ -14,6 +15,8 @@ public class LoginJB implements Serializable {
     private static final long serialVersionUID = 1L;
     private String cve;
     private String pwd;
+    @Inject
+    private Identificado oIdentificado;
 
     public String getCve(){return cve;}
     public void setCve(String value){cve = value;}
@@ -24,13 +27,11 @@ public class LoginJB implements Serializable {
         FacesContext facesContext = FacesContext.getCurrentInstance();
         Usuario oUsu = new Cliente();
         String sRet = "index";
-        Identificado oIdentificado;
 
         oUsu.setClave(cve);
         oUsu.setPsswd(pwd);
         try {
             if(oUsu.buscarCvePwd()) {
-                oIdentificado = new Identificado();
                 oIdentificado.setUsuario(oUsu);
                 HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
                 session.setAttribute("oIdentificado", oIdentificado);
@@ -39,7 +40,6 @@ public class LoginJB implements Serializable {
                 oUsu.setClave(cve);
                 oUsu.setPsswd(pwd);
                 if (oUsu.buscarCvePwd()){
-                    oIdentificado = new Identificado();
                     oIdentificado.setUsuario(oUsu);
                     HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
                     session.setAttribute("oIdentificado", oIdentificado);

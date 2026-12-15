@@ -14,6 +14,8 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 - MIG-04: el responsable autorizó incorporar la conversión CDI de los cuatro Managed Beans como parte de la transición Jakarta atómica; MIG-05 queda para verificación de ciclo de vida y sigue sin iniciar. La autorización inicial de conversión no incluía despliegues ni operaciones de base de datos; aprobaciones locales posteriores tienen alcance separado y limitado.
 - MIG-04: se aprobó y ejecutó un despliegue de prueba en `migracionp`; GlassFish 7.1.1 activó la aplicación y la ruta de bienvenida devolvió HTTP 200. El dominio se detuvo al finalizar. En una verificación local posterior, cuatro GET de vistas migradas devolvieron HTTP 200; no se enviaron formularios.
 - MIG-04: se migraron imports Faces/Servlet, cuatro beans a CDI conservando nombres EL/scopes, y `web.xml` a Servlet 6.0. Las 16 vistas mantienen sus namespaces hasta MIG-06.
+- MIG-05: se autorizó continuar con MIG-05 y MIG-06 aunque MIG-00 siga parcial; la excepción no aprueba la línea base ni demuestra equivalencia funcional.
+- MIG-05: `LoginJB` ahora inyecta el bean CDI de sesión `oIdentificado` y conserva el atributo de sesión usado por el filtro. `AccesoDatos` acepta configuración externa únicamente para `migradbfinal`/`migradb`, mediante variables de entorno; los valores heredados siguen siendo el fallback cuando no se configura el modo de prueba.
 
 ### Fixed
 
@@ -27,6 +29,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 ### Tests
 - MIG-03: se actualizaron pgJDBC a 42.7.15 y se configuraron JUnit 6.1.3, Surefire/Failsafe 3.7.0 y JaCoCo 0.8.16. `./mvnw clean verify` pasó con una prueba unitaria y una integración JDBC contra PostgreSQL 18.7; JaCoCo reportó 7.35% de instrucciones y 9.80% de líneas. La ejecución no valida los flujos UI.
 - MIG-04: `./mvnw verify -DskipITs` pasó con 7 pruebas unitarias; las pruebas Failsafe se omitieron. En una verificación local posterior, `./mvnw clean verify -DskipITs` volvió a pasar las 7 pruebas unitarias y JaCoCo reportó 8.56% de instrucciones y 10.16% de líneas. El snapshot se restauró y verificó en `migradbfinal`; pgJDBC 42.7.15 conectó a esa base y ejecutó una consulta de solo lectura. Failsafe y los flujos de la aplicación no se ejecutaron porque la configuración JDBC existente apunta a otra base.
+- MIG-05: `./mvnw verify -DskipITs` pasó 7 pruebas unitarias y compiló las pruebas de integración. Failsafe no se ejecutó: falta una credencial JDBC segura disponible en el entorno; no se alteraron datos en esta fase y no se reutilizó la autenticación local no verificada.
 
 ---
 

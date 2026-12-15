@@ -2,8 +2,11 @@ package modelo.jbs;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.context.SessionScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -16,6 +19,9 @@ class BeanMetadataTest {
         assertBeanContract(ConsultaArticulos.class, "oConsArticulos", RequestScoped.class);
         assertBeanContract(Identificado.class, "oIdentificado", SessionScoped.class);
         assertBeanContract(EdicionArticulo.class, "oEdicion", SessionScoped.class);
+        assertTrue(Arrays.stream(LoginJB.class.getDeclaredFields())
+                .anyMatch(field -> field.getType() == Identificado.class
+                        && field.isAnnotationPresent(Inject.class)));
     }
 
     private static void assertBeanContract(

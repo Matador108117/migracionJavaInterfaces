@@ -36,3 +36,9 @@ Commands, result details, and constraints are recorded in `evidence/case-results
 The prior conditional-acceptance proposal and maintainer authorization allowed limited progression to MIG-04; they did not convert MIG-00 to `PASSED` or waive the missing original UI characterization. The current local-test authorization permits use of `migradbfinal`, but the application's fixed JDBC configuration targets another database, so application-level database flows were not run.
 
 MIG-00 remains `PARTIAL/BLOCKED`. The missing original-runtime UI behavior is a material regression risk. Later phases must preserve the statically inventoried contracts and run the deferred regression scenarios in a compatible, authorized environment. Until then, no guarantee can be made for original-versus-migrated visual equivalence, end-to-end authentication/session behavior, authorization enforcement, validation outcomes, or database-backed CRUD equivalence.
+
+## MIG-05/MIG-06 progression exception
+
+On 2026-12-14, the maintainer explicitly authorized continuing MIG-05 and MIG-06 while MIG-00 remains `PARTIAL/BLOCKED`. This is a phase-progression exception only: it does not approve MIG-00, assert functional equivalence, waive test failures, or mark unexecuted UI flows as passed. The original-runtime visual baseline and end-to-end characterization remain validation debt to resolve before final migration closure.
+
+The exception carries a material regression risk because original authentication, session, authorization, validation, navigation, and database-backed CRUD outcomes have not been compared against an executed original application. Each available migrated-app check must be reported separately from this exception; no static inspection or HTTP 200 response substitutes for those deferred comparisons.
