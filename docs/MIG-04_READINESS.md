@@ -21,12 +21,13 @@
 | MIG-02 | `maven.compiler.release=17` is configured, and the saved test report properties identify Java 17. | Java 17 build/test work is evidenced; equivalence to the original runtime remains unverified. |
 | MIG-03 | Pinned JDBC/test tooling is in `pom.xml`; saved reports show 1 unit and 1 JDBC integration test passing. `CHANGELOG.md` records `clean verify`, PostgreSQL 18.7, and coverage results. The actual original/target database version is still unverified. | MIG-03 implementation and recorded test run are complete as represented in repository history; database-target compatibility and UI equivalence remain unresolved limitations. No phase is being rerun here. |
 
-## Prerequisites before implementation
+## Authorization and operational constraints
 
 1. Retain the recorded, scoped maintainer approval of conditional MIG-00 progression. Keep MIG-00 marked `PARTIAL/BLOCKED`; do not convert the exception into a baseline pass.
-2. Confirm a non-production GlassFish 7.1.1 test environment and safe test-data policy are available before any deployment or database-backed integration test. Current repository evidence does not establish those runtime credentials/configuration or a validated datasource.
-3. Preserve the existing application-source reference and verify a clean, reviewed diff before the first MIG-04 code change. Keep generated `target/` output out of version control.
-4. Use the fixed target versions in `docs/MASTER_PLAN.md`; verify availability/compatibility before changing manifests. Jakarta EE API must be `provided`; GlassFish-provided Faces/Servlet/CDI/Tags APIs and implementations must not be duplicated in the WAR.
+2. The deployment-only approval for `migracionp` was recorded and used for the smoke test; the domain was stopped afterward. Any future deployment requires its own scope review.
+3. Database access remains unapproved. Do not run Failsafe database integration or database-backed flows until the test database identity and data-safety approval are confirmed.
+4. Preserve the application-source reference and keep generated `target/` output out of version control.
+5. Use the fixed target versions in `docs/MASTER_PLAN.md`; Jakarta EE API must remain `provided`, and GlassFish-provided APIs/implementations must not be bundled.
 
 ## Phase-boundary conflict and resolution
 
