@@ -1,13 +1,13 @@
 # MIG-00 Conditional Acceptance Proposal
 
-**Decision state:** `PROPOSED — maintainer authorization required`
+**Decision state:** `APPROVED — conditional progression only`
 **MIG-00 state:** `PARTIAL/BLOCKED`; this proposal is not an approval and does not mark the phase passed.
 
 ## Requested decision
 
 Authorize a narrowly scoped exception to the original MIG-00 execution gate so MIG-04 may begin while the original visual/runtime baseline remains unavailable. The exception would permit progression only; it would not certify functional equivalence, close MIG-00, waive any later phase gate, or authorize production deployment or database changes.
 
-No MIG-04 application code, dependency, build, view, or runtime configuration changes may begin until the project maintainer explicitly approves this proposal and that approval is recorded with approver, date, and decision.
+The project maintainer explicitly approved this limited progression in the current session on 2026-12-14. This approval does not approve MIG-00, assert functional equivalence, or authorize production operations or unapproved non-production database/server actions.
 
 ## Evidence basis
 
@@ -51,9 +51,7 @@ The project cannot yet guarantee visual equivalence, identical navigation/messag
 
 ## Approval record
 
-No authorization is recorded.
-
-- Approver: pending
-- Date: pending
-- Decision: pending
-- Scope: pending
+- Approver: project maintainer (explicit affirmative authorization in the current session)
+- Date: 2026-12-14
+- Decision: approved
+- Scope: begin MIG-04 under this conditional progression; MIG-00 remains `PARTIAL/BLOCKED`; all listed risks and regression obligations remain; no production deployment or database operation is authorized.

@@ -2,7 +2,7 @@
 
 ## Status
 
-`PARTIAL/BLOCKED` — the environment identifier is approved, but exact runtime and data-safety prerequisites are not confirmed. This is not authorization for MIG-04.
+`PARTIAL/BLOCKED` — the environment identifier is approved, but exact runtime and data-safety prerequisites are not confirmed. The separate project authorization for conditional MIG-04 progression does not approve deployment or database operations in this environment.
 
 ## Approval
 

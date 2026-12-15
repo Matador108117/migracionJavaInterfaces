@@ -31,4 +31,4 @@ This review separates recorded execution from source-derived characterization. I
 
 ## Alternative decision
 
-`baseline/conditional-acceptance-proposal.md` proposes a limited exception to allow migration work to proceed only after an authorized maintainer accepts the listed risks. The exception would not convert MIG-00 to `PASSED`, waive later regression tests, or establish visual/functional equivalence. Until written authorization is recorded, MIG-00 remains `PARTIAL/BLOCKED` and MIG-04 code changes must not begin.
+`baseline/conditional-acceptance-proposal.md` records the maintainer's explicit authorization for limited progression to MIG-04. This exception does not convert MIG-00 to `PASSED`, waive later regression tests, or establish visual/functional equivalence. MIG-00 remains `PARTIAL/BLOCKED`; MIG-04 may proceed only within the recorded scope and separate environment approvals remain required for deployment/database operations.
