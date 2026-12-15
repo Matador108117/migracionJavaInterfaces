@@ -2,14 +2,15 @@
 
 ## Status
 
-`PARTIAL/BLOCKED` — the user authorized local testing against the named disposable database and the local migration server. Original-runtime UI characterization remains unavailable; the application’s existing JDBC configuration does not target the authorized database.
+`ACCEPTED WITH MAINTAINER EXCEPTION` — the maintainer accepted source-derived characterization for progression on 2026-12-15. Original-runtime UI behavior remains unavailable and functional equivalence is not established.
 
 ## Approval
 
 - Environment identifier: local machine; PostgreSQL database `migradbfinal`, role/owner `migradb`
 - Maintainer approval: current user request explicitly authorizes use of this database and local migration tooling
-- Approval date: 2026-12-14
+- Approval date: 2026-12-14; extended for MIG-07 verification on 2026-12-15
 - Scope: snapshot restore and test/verification operations only in `migradbfinal`; no other database or production data is authorized
+- Test configuration: `UII_TEST_JDBC_URL`, `UII_TEST_JDBC_USER`, and `UII_TEST_JDBC_PASSWORD` are provided out of band from the permission-restricted local credential file. The test code verifies the database identity and rejects other JDBC targets.
 
 ## MIG-04 Deployment-Only Approval
 
@@ -18,7 +19,7 @@
 - Approval date: 2026-12-14
 - Approved actions: deploy the MIG-04 WAR and verify deployment/startup plus a basic HTTP response
 - Prohibited by this approval: configure or connect a database, run CRUD, modify data, access production, or deploy anywhere else
-- This historical approval was limited to the initial MIG-04 smoke test. The later user request separately authorizes local verification through MIG-06 and database use only in `migradbfinal`.
+- This historical approval was limited to the initial MIG-04 smoke test. Later requests separately authorized local verification through MIG-07 and database use only in `migradbfinal`. The 2026-12-15 request authorizes source-derived expectations where original-runtime execution is unavailable; it does not establish that the original UI was run.
 
 ## Required unresolved values
 
@@ -28,7 +29,7 @@
 - Local migration servers: `/home/matador1081/apps/glassfish7` reports Eclipse GlassFish 7.1.1; `/home/matador1081/apps/glassfish8` reports Eclipse GlassFish 8.0.5 when run with JDK 21.0.11-tem. Both `domain1` domains were stopped before verification; the GlassFish 7 domain was started for the local smoke check and stopped afterward
 - PostgreSQL: local PostgreSQL 18.7; only `migradbfinal` was accessed for the authorized restore and read-only verification
 - Exact build/run/deploy procedure: `unverified`
-- Application JDBC configuration: source contains fixed connection details for database `tiendasw`; values are intentionally not reproduced. This does not match the authorized test target, so app-level DB flows were not run
+- Application JDBC configuration: original connection defaults remain unchanged; test-only environment overrides route the integration suite to `migradbfinal`. The current Failsafe JDBC and migrated UI flows passed there. No connection values or credentials are recorded.
 - Snapshot: custom PostgreSQL archive from `tiendasw`, 10,275 bytes, SHA-256 `a9ad81c4198404f19e313c61f1fa1cefe70442cc1a2b6e338af6f8e8f74865a9`; archive metadata reports PostgreSQL/pg_dump 18.7
 - Snapshot creator and original data-environment provenance: `unverified`
 - Restoration procedure and post-restore checks: recorded and executed as described in `evidence/case-results.md`
@@ -46,5 +47,5 @@ The following local probes were performed on 2026-12-14. They describe tooling o
 
 These local values must not be treated as the original JDK/server, PostgreSQL target, or deployed-database baseline.
 
-The MIG-00 snapshot restoration and resulting counts are now verified for the authorized local disposable database. This does not establish the snapshot’s original provenance or app-level CRUD equivalence. The GlassFish 7.1.1 local smoke check used only GET requests and no database-backed page or write operation.
+The MIG-00 snapshot restoration and resulting counts are verified for the authorized local disposable database. Failsafe later exercised migrated-app authentication/session/article creation and JDBC CRUD in that database, then restored the original row counts. This does not establish snapshot provenance or original-versus-migrated equivalence. The local GlassFish 7.1.1 deployment is a non-production test environment.
 

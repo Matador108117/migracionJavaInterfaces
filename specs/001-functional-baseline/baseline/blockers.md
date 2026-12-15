@@ -1,12 +1,17 @@
-# MIG-00 Blockers and Limitations
+# MIG-00 Residual Risks and Limitations
 
-1. **Reclassified compatibility limitation:** the original application uses Java EE 6-era `javax.*` APIs and legacy JSF/JSTL dependencies, while GlassFish 7.1.1 implements Jakarta EE 10. The missing `javax.servlet.jsp.tagext.TagSupport` is consistent with that platform mismatch; the record does not isolate every deployment cause. It is not a MIG-00 pass criterion. Preserve the failure record; validate deployment on GlassFish only after the Jakarta transition, beginning with MIG-04 and completing presentation coverage in MIG-06.
-2. **Original UI baseline unavailable:** project metadata identifies JDK 1.6 and Tomcat 7.0.27, but the local machine has neither that JDK nor Tomcat/Ant. No original UI flow was executed; the migrated app’s limited GET smoke checks are not a substitute.
-3. **Database snapshot restored, provenance partial:** the supplied custom archive restored successfully into the authorized empty `migradbfinal`; five tables and row counts are verified. The archive header names `tiendasw`, but its creator/original environment is unknown.
-4. **Application DB flows still blocked:** the unchanged legacy JDBC code has fixed connection details for `tiendasw`, not `migradbfinal`. The existing Failsafe test was skipped rather than risk accessing any other database. No source/configuration change was made to redirect it.
-5. **Seed inconsistency:** the checked-in seed has a foreign-key mismatch (`opp` client versus `opp026` user). It was not run because the supplied snapshot already contained the reference tables/data.
-6. **Original environment partial:** source config identifies a Tomcat version/path and Java 1.6 platform name; the actual JDK patch, deployed runtime, and original PostgreSQL state are unverified.
-7. **Source contradictions/unresolved routes:** registration action, client purchase controls, alternate catalog variants, and filter mapping remain unresolved as documented in `source-journey-matrix.md`.
+MIG-00 was accepted for progression on 2026-12-15 under the maintainer's explicit source-derived exception. The items below remain unknown or unresolved; acceptance does not turn them into verified original-runtime behavior.
 
-The prior conditional progression proposal is in `conditional-acceptance-proposal.md`. The current request authorizes local testing through MIG-06 and database operations only in `migradbfinal`; it does not waive phase gates or convert MIG-00 to `PASSED`. None of these entries may be converted to a pass by source inspection or by a successful migration build alone.
+1. **Original UI baseline unavailable:** repository metadata identifies JDK 1.6 and Tomcat 7.0.27, but neither runtime nor Ant is installed locally. No original UI flow was executed, so original-versus-migrated equivalence is not established.
+2. **Snapshot provenance partial:** the authorized custom archive restored successfully into `migradbfinal`; five tables, 42 validated constraints, and row counts are recorded. The archive header names `tiendasw`, but its creator and source-environment provenance are unknown.
+3. **Registration flow unresolved:** the view references `clienteRegistrado`, but a matching action/destination was not confirmed. The GET view rendered; registration submission was not executed.
+4. **Client purchase flow unresolved:** catalog quantity/checkbox controls have no confirmed processing handler. Do not infer successful purchasing from their rendering.
+5. **Alternate catalog actions unresolved:** the static view posts to `compraRealizada.html`; the dynamic variant rendered in GlassFish, but its source contains mismatched EL references and purchase behavior was not submitted.
+6. **Filter enforcement unresolved:** the filter source is inventoried, but `web.xml` contains no filter mapping. A restricted-view response does not prove servlet-filter enforcement.
+7. **Incomplete original-path coverage:** browser-form update/delete, invalid-login/error messages, session timeout, all validator outcomes, and the original deployment process were not compared against the original runtime.
+8. **Seed file not executed:** the checked-in seed has a foreign-key mismatch (`opp` client versus `opp026` user). The restored snapshot supplied the reference schema/data, so the seed was not run.
+
+The prior original-WAR deployment failure (`javax.servlet.jsp.tagext.TagSupport` missing on GlassFish 7.1.1) is retained as a Java EE 6/Jakarta EE 10 compatibility record, not an original-runtime test. Application-level JDBC integration is no longer blocked: test-only environment settings target only `migradbfinal`/`migradb`, and the current Failsafe run passed.
+
+The absent CSS background `images/main.jpg` is a separate MIG-06 visual limitation, explicitly accepted by the maintainer; it is not evidence about the original baseline.
 

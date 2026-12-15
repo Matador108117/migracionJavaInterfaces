@@ -34,3 +34,22 @@ The snapshot header identifies `tiendasw` as its source database, but the creato
 - Runtime rendering was checked only for the four listed GET requests; no login, logout, catalog, session-state transition, role-protected action, or database write flow was executed.
 - The login GET logged two Facelets `SEVERE` diagnostics because `rendered` is present on `f:validateLength`; the page still returned HTTP 200. The view was not changed during this baseline pass.
 
+## Final local verification (2026-12-15)
+
+Environment: Eclipse Temurin 17.0.19, Maven Wrapper 3.10.3, Eclipse GlassFish 7.1.1 / Mojarra 4.0.15, PostgreSQL 18.7. All database integration was restricted to `migradbfinal` as role `migradb`; the password was read from the permission-restricted local `.pgpass` and was neither printed nor stored.
+
+| Case | Status | Evidence |
+|---|---|---|
+| Complete build and test suite | passed | From `proyectoUII/`, `./mvnw clean verify` completed successfully: 8 Surefire tests and 2 Failsafe tests; zero failures, errors, or skips |
+| CDI/authentication/session/logout | passed in migrated app | `GlassFishFlowIT` authenticated a temporary test user, observed session identity across requests, logged out, and verified anonymous state afterward |
+| Authorization view behavior | partial | The anonymous article-edit request displayed the restricted message; this does not prove servlet-filter enforcement because `web.xml` has no filter mapping |
+| UI catalog/article creation | passed in migrated app | The admin catalog exposed its controls; the integration flow created a temporary article through the JSF form, confirmed it rendered, and removed it in cleanup |
+| JDBC article CRUD | passed in migrated app | `AccesoDatosIT` inserted, read, modified, and logically deleted a temporary article, then removed the test row |
+| Database restoration after tests | passed | Counts remain `articulo` 4, `cliente` 1, `direccion` 0, `usuario` 2, `venta` 0 |
+| Current WAR on target server | passed | GlassFish 7.1.1 reported the deployment active; home and alternate catalog endpoints returned HTTP 200 after redeployment of the verified WAR |
+| Alternate catalog images | passed with one accepted CSS exception | Browser inspection found 15 images loaded on `consultarCatalogo_2.xhtml`; `office2010.jpg` loaded on `consultarCatalogo_1.xhtml` as a 164x212 JPEG. The CSS resource `/images/main.jpg` remains HTTP 404 and is documented as an accepted MIG-06 visual limitation |
+| JaCoCo | measured | 45.34% instructions (1032/2276), 43.52% lines (245/563), 36.40% branches (95/261); no coverage threshold was invented |
+| Original-runtime comparison | unavailable | The original JDK 1.6/Tomcat 7.0.27 application was not run; no original-vs-migrated equivalence conclusion can be drawn |
+
+The maintainer accepted this migrated-app evidence together with source-derived expected outcomes for phase progression. The scope and remaining unknowns are documented in `acceptance-review.md`, `source-journey-matrix.md`, and `blockers.md`.
+

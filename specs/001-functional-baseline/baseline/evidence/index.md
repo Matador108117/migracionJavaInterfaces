@@ -10,4 +10,6 @@
 - Component evidence: `source-evidence-map.md`
 - Journey matrix: `source-journey-matrix.md`
 - Blockers: `blockers.md`
+- Final local verification (2026-12-15): `case-results.md` records the successful clean build, 8 Surefire tests, 2 Failsafe tests, GlassFish 7.1.1 redeployment, UI/JDBC checks, JaCoCo totals, and the missing `main.jpg` exception
+- Acceptance decision: `acceptance-review.md` records the maintainer-approved source-derived MIG-00 exception and explicitly states that original-runtime equivalence is unproven
 

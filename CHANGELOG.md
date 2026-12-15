@@ -10,6 +10,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 
 ### Changed
 - Se actualizó el README de la raíz con requisitos, comandos de compilación y despliegue local, configuración segura de pruebas y requisitos de entorno para Maven y GlassFish.
+- MIG-00: se cerró para progresión con una excepción aprobada por el mantenedor, documentando resultados derivados del código y evidencia de la aplicación migrada; no se afirma equivalencia con el runtime original no disponible.
 - MIG-00: se clasificó el fallo del WAR Java EE 6 (`javax.*`) en GlassFish 7.1.1 (Jakarta EE 10) como limitación de compatibilidad, no como criterio de aceptación de la línea base original. La autorización de progresión condicionada no convierte MIG-00 en aprobada; sigue `PARTIAL/BLOCKED` por la caracterización original de UI pendiente.
 - MIG-00: el responsable autorizó progresión condicionada a MIG-04; MIG-00 continúa `PARTIAL/BLOCKED`. La autorización local posterior permite operaciones únicamente en `migradbfinal`; no habilita otras bases ni convierte la línea base original en aprobada.
 - MIG-04: el responsable autorizó incorporar la conversión CDI de los cuatro Managed Beans como parte de la transición Jakarta atómica; MIG-05 quedó definido para verificar su ciclo de vida. La autorización inicial de conversión no incluía despliegues ni operaciones de base de datos; aprobaciones locales posteriores tienen alcance separado y limitado.
