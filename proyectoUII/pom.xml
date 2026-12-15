@@ -35,10 +35,10 @@
     </dependencies>
 
     <build>
-        <sourceDirectory>proyectoUII/src/java</sourceDirectory>
+        <sourceDirectory>src/java</sourceDirectory>
         <resources>
             <resource>
-                <directory>proyectoUII/src/conf</directory>
+                <directory>src/conf</directory>
             </resource>
         </resources>
         <plugins>
@@ -56,7 +56,7 @@
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
                 <configuration>
-                    <warSourceDirectory>proyectoUII/web</warSourceDirectory>
+                    <warSourceDirectory>web</warSourceDirectory>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>

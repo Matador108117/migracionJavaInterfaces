@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class FaceletsNamespaceTest {
-    private static final Path WEB_ROOT = Path.of("proyectoUII", "web");
+    private static final Path WEB_ROOT = Path.of("web");
     private static final List<Namespace> NAMESPACES = List.of(
             new Namespace("ui", "jakarta.faces.facelets"),
             new Namespace("h", "jakarta.faces.html"),

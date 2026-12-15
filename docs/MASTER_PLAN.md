@@ -83,7 +83,8 @@ Commits:
 
 Actividades:
 - Crear `pom.xml` con packaging `war`.
-- Adoptar estructura Maven con el menor movimiento posible.
+- Ubicar `pom.xml` y Maven Wrapper en la raíz del proyecto `proyectoUII/`; conservar el layout Ant `src/java`, `src/conf` y `web` mientras Maven los configura explícitamente.
+- Mantener las pruebas automatizadas en `proyectoUII/src/test/java`.
 - Declarar versiones de dependencias heredadas necesarias para compilar la etapa intermedia.
 - Sustituir aliases globales de NetBeans por dependencias Maven.
 - Conservar temporalmente JSF/JSTL/Servlet heredados y el namespace `javax.*`.
@@ -228,6 +229,7 @@ No usar `feat` para esta migración. No mezclar dos fases en un commit. Cada com
 
 Durante fases Maven:
 ```bash
+cd proyectoUII
 ./mvnw -version
 ./mvnw clean test
 ./mvnw clean package

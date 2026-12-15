@@ -139,7 +139,21 @@ mvn -version
 
 Activa `sdkman_auto_env=true` en `~/.sdkman/etc/config` si quieres que SDKMAN cambie automáticamente de entorno al entrar en el directorio. No agregues un identificador inventado o genérico a `.sdkmanrc`: debe existir en `sdk list java`.
 
-Para reproducibilidad en CI, documenta el proveedor y versión exacta del JDK y usa Maven Wrapper (`./mvnw`) con distribución fijada. SDKMAN es una ayuda local para desarrolladores, no la única fuente de verdad del build.
+Para reproducibilidad en CI, documenta el proveedor y versión exacta del JDK y usa Maven Wrapper desde `proyectoUII/` con distribución fijada. SDKMAN es una ayuda local para desarrolladores, no la única fuente de verdad del build.
+
+### Build Maven
+
+El proyecto WAR y su Maven Wrapper están en `proyectoUII/`, junto al `build.xml` de NetBeans. Ejecuta los comandos Maven desde ese directorio:
+
+```bash
+# Desde la raíz del repositorio, activa Java 17 fijado en .sdkmanrc:
+sdk env
+cd proyectoUII
+./mvnw -version
+./mvnw clean verify
+```
+
+El layout Ant existente se conserva (`src/java`, `src/conf`, `web`); las pruebas están en `src/test/java`. Maven genera el WAR, reportes y JaCoCo bajo `proyectoUII/target/`.
 
 ## Regla de ejecución
 
