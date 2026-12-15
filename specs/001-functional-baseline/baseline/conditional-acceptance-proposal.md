@@ -15,7 +15,7 @@ The project maintainer explicitly approved this limited progression in the curre
 
 1. The repository records one `IdentificadoTest` unit test and one `AccesoDatosIT` JDBC integration test passing under Java 17 in the available Surefire/Failsafe reports. Their scope is limited to role predicate logic and database connectivity/querying; they do not establish end-to-end application behavior.
 2. `CHANGELOG.md` records `./mvnw clean verify` and JaCoCo coverage of 7.35% instructions / 9.80% lines for MIG-03. This review inspected existing results and did not rerun the build.
-3. `case-results.md` records a database snapshot/restore and equal table counts, but `environment-approval.md` contradicts whether those operations happened and whether the environment/data prerequisites were approved. This evidence is retained as disputed and cannot be used as a completed safety or acceptance gate until reconciled.
+3. `case-results.md` records a database snapshot/restore and equal table counts. The referenced dump file exists, but its presence does not verify its source, consistency, authorization, restoration, or restored counts. Those historical execution claims remain `unverified` and cannot satisfy a safety or acceptance gate.
 4. The original WAR deployment attempt on GlassFish 7.1.1 failed resolving `javax.servlet.jsp.tagext.TagSupport`. The missing `javax.*` class is consistent with the Java EE 6/Jakarta EE 10 platform mismatch, although the record does not isolate every deployment cause. Classify this as a compatibility limitation, not a required original-runtime acceptance test. Do not modify or retry the legacy WAR in MIG-00.
 
 ### Static characterization
@@ -23,7 +23,7 @@ The project maintainer explicitly approved this limited progression in the curre
 - `source-inventory.md` accounts for 16 XHTML files; the checkout has 14 Java source files. `source-evidence-map.md` identifies four managed beans, their EL names/scopes, three validators, one filter, the `web.xml` routes/session timeout, and source-level responsibilities.
 - `source-journey-matrix.md` and `contracts/ui-flows.md` map views, forms, actions, navigation, role controls, alternate catalogs, and unresolved flows.
 - Java source and views show `javax.*`/legacy JSF/JSTL namespaces; `AccesoDatos.java` and model classes show JDBC statements and transaction commit/rollback calls. This evidence is static, not proof of runtime results.
-- Repository source, views, and SQL are unchanged from `1aadc2b19f9cfa44bba27a3a6ebd3031c8d26d00`. `25f69b688fead21a4e13d669cc43f4a92613e6a4` is the distinct spec/plan commit, not the application-source reference.
+- At baseline review, application source, views, and SQL matched `1aadc2b19f9cfa44bba27a3a6ebd3031c8d26d00`. MIG-04 subsequently changed platform imports and bean annotations only; views and SQL remain unchanged. `25f69b688fead21a4e13d669cc43f4a92613e6a4` is the distinct spec/plan commit, not the application-source reference.
 
 ### Not executed
 
@@ -34,7 +34,7 @@ No original runtime has established view rendering or runtime reachability. Logi
 - No verified visual baseline exists for any page; visual, navigation, form submission, message, validation, and role visibility regressions may go undetected until a compatible original environment becomes available.
 - The original session and authorization behavior, including the unmapped filter's effective role, is unknown at runtime.
 - Source indicates unresolved or possibly incomplete journeys; migration must preserve the checked-in behavior, not invent missing handlers or outcomes.
-- The recorded database snapshot/restore has conflicting provenance and cannot presently prove data safety or a repeatable reset.
+- The dump file is present but snapshot provenance, restore execution, restored-state verification, and a repeatable approved reset are not established.
 - The original server/JDK/database configuration is unknown. A green Java 17/Maven test run is not evidence of GlassFish or UI compatibility.
 
 ## Regression obligations if approved
@@ -54,4 +54,4 @@ The project cannot yet guarantee visual equivalence, identical navigation/messag
 - Approver: project maintainer (explicit affirmative authorization in the current session)
 - Date: 2026-12-14
 - Decision: approved
-- Scope: begin MIG-04 under this conditional progression; MIG-00 remains `PARTIAL/BLOCKED`; all listed risks and regression obligations remain; no production deployment or database operation is authorized.
+- Scope: begin MIG-04 under this conditional progression; MIG-00 remains `PARTIAL/BLOCKED`; all listed risks and regression obligations remain; no production deployment or database operation is authorized. This approval does not authorize MIG-05/MIG-06.

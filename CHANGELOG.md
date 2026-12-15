@@ -6,7 +6,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 
 ### Added
 - Se añadió la especificación y el plan de caracterización documental MIG-00 para la línea base funcional.
-- MIG-00: se documentaron el inventario fuente y la evidencia registrada de snapshot/restauración; la discrepancia de aprobación/procedencia de la base se mantiene explícita y los flujos UI permanecen sin caracterizar.
+- MIG-00: se reconcilió el registro de snapshot: el archivo existe, pero su procedencia, restauración y conteos quedan `unverified` por falta de evidencia auditable/autorización. Los flujos UI permanecen sin caracterizar.
 
 ### Changed
 - MIG-00: se clasificó el fallo del WAR Java EE 6 (`javax.*`) en GlassFish 7.1.1 (Jakarta EE 10) como limitación de compatibilidad, no como criterio de aceptación de la línea base original. Se presentó una propuesta de progresión condicionada; MIG-00 sigue `PARTIAL/BLOCKED` hasta autorización explícita.

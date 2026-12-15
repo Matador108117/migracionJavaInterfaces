@@ -5,13 +5,13 @@
 
 ## Verified starting state
 
-- Current branch history contains MIG-01 through MIG-03 work; the current Java source, views, and SQL match repository application-source reference `1aadc2b19f9cfa44bba27a3a6ebd3031c8d26d00`. The MIG-00 spec/plan commit `25f69b688fead21a4e13d669cc43f4a92613e6a4` is distinct.
+- Current branch history contains MIG-01 through MIG-04 work. Before MIG-04, Java source, views, and SQL matched repository application-source reference `1aadc2b19f9cfa44bba27a3a6ebd3031c8d26d00`; MIG-04 changed Java platform/bean annotations only, leaving views and SQL unchanged. The MIG-00 spec/plan commit `25f69b688fead21a4e13d669cc43f4a92613e6a4` is distinct.
 - At phase start, eight Java source files imported `javax.*`; the four managed beans and their EL names/scopes are inventoried in `baseline/source-evidence-map.md`. MIG-04 replaced the Java Faces/Servlet imports and the four managed-bean annotations.
 - Sixteen XHTML files retain their legacy JSF/JSTL tag namespaces for MIG-06. The POM now uses Jakarta EE API 10.0.0 with `provided` scope and no longer declares local JSF/JSTL or `javax.servlet` dependencies.
 - At phase start, tests covered one role-predicate unit test and one JDBC query integration test. MIG-04 added bean metadata, validator, and filter unit coverage; tests still do not cover the full Faces view set or database-backed UI journeys.
 - Existing MIG-03 reports and WAR artifacts are ignored under `target/`; the reported tests were inspected but not rerun during this readiness review.
 - The default shell `java` is Temurin 8.0.514; Temurin 17.0.19 is installed and was selected explicitly for the Maven and GlassFish version probes. Use Java 17 explicitly for MIG-04 build verification.
-- Local `asadmin version --local` reports Eclipse GlassFish 7.1.1 when run with Java 17. This identifies the installed tooling only; the environment approval record does not authorize deployment.
+- Local `asadmin version --local` reports Eclipse GlassFish 7.1.1 when run with Java 17; the approved MIG-04 smoke deployment is recorded below. This does not identify the original server/runtime.
 
 ## Prior phase gate status
 

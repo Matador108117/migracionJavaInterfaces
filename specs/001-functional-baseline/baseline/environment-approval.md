@@ -29,23 +29,24 @@
 - Exact build/run/deploy procedure: `unverified`
 - Datasource/configuration details: JDBC `postgres` was indicated, but no validated datasource, host, TLS, or connection configuration is confirmed
 - Disposable-dataset owner and reset procedure: `unverified`
-- Database snapshot creation evidence: conflicting records. `evidence/case-results.md` says a snapshot was created and restored; this approval record previously said no database operation or snapshot was performed. The records have not been reconciled, so snapshot provenance and approval remain `unverified`.
-- Snapshot location and date: `unverified`
+- Database snapshot creation evidence: the referenced file exists outside the repository (10,275 bytes; filesystem modification time 2026-12-14 21:51 local). This verifies file presence only; creator, source database, consistency, and approved procedure remain `unverified`.
+- Restoration execution and post-restore verification: `case-results.md` records successful restoration/counts, but no command transcript, restore log, environment approval, or independently verifiable query result is available. Classify both as `unverified`.
+- Snapshot location and date: path is recorded in `evidence/case-results.md`; filesystem modification time is 2026-12-14 21:51 local, not proof of snapshot creation time.
 - Restoration procedure: `unverified`
 - Post-restoration verification procedure: `unverified`
 
 ## Non-evidence local probe
 
-The following local tool availability is not evidence of the approved original application runtime:
+The following local probes were performed on 2026-12-14. They describe tooling only and do not establish the original application environment:
 
-- Java: OpenJDK 21.0.11 Temurin
-- Maven: 3.9.15
-- Ant: not available
-- PostgreSQL client: 18.7
-- PostgreSQL local readiness: `run/postgresql:5432` reports accepting connections
-- GlassFish `asadmin`: not found
+- Default shell Java: Temurin 8.0.514. Temurin 17.0.19 is installed and was explicitly selected for MIG-04 builds; the original JDK remains unknown.
+- Maven Wrapper: 3.10.3 when selected with Java 17.
+- Ant: not installed.
+- No Tomcat `catalina.sh` or `startup.sh` was found under `/home/matador1081/apps`; only GlassFish 7/8 directories were found there. This limited search does not establish that Tomcat was never installed elsewhere.
+- GlassFish `asadmin version --local`: Eclipse GlassFish 7.1.1 when invoked with Java 17. This is the migration target, not the original runtime.
+- PostgreSQL client/readiness values from the earlier record were not rechecked during this review; no PostgreSQL connection was attempted.
 
-These values describe the current agent environment and must not be treated as JDK, PostgreSQL target, application server, or deployed-database baseline evidence.
+These local values must not be treated as the original JDK/server, PostgreSQL target, or deployed-database baseline.
 
-The conflicting MIG-00 snapshot record is retained and is not upgraded to an approved pass. The MIG-04 deployment-only action was executed within its approved scope: the WAR was deployed, the welcome route returned HTTP 200, and the domain was stopped afterward. No database connection, data operation, or CRUD flow was performed.
+The historical MIG-00 restore/count claim is retained but classified `unverified`; file presence does not establish a successful or authorized restore. The MIG-04 deployment-only action was executed within its approved scope: the WAR was deployed, the welcome route returned HTTP 200, and the domain was stopped afterward. No database connection, data operation, or CRUD flow was performed during that deployment check or this review.
 
