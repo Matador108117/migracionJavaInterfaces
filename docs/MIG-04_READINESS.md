@@ -43,7 +43,7 @@ The initial plan could not complete MIG-04 as written without entering MIG-05 wo
 - Scope: include only the required conversion of `LoginJB`, `Identificado`, `ConsultaArticulos`, and `EdicionArticulo` from Faces Managed Beans to CDI as part of MIG-04's atomic Jakarta transition.
 - Invariants: preserve EL names, request/session scopes, bean state and serialization, logout/session invalidation, and all business behavior.
 - MIG-05: not started; redefined in `docs/MASTER_PLAN.md` as lifecycle/EL verification only, and remains gated by MIG-04 completion.
-- No production deployment or database operation was authorized. Although the local `asadmin version --local` probe reports GlassFish 7.1.1, the environment record does not approve deployment to it.
+- The maintainer subsequently approved a deployment-only check in `migracionp`: deploy the WAR, verify startup and a basic HTTP response, and do not configure/connect to or modify any database. Database access and production deployment remain prohibited.
 
 ## Planned MIG-04 boundary
 

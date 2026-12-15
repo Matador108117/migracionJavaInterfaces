@@ -2,7 +2,7 @@
 
 ## Status
 
-`PARTIAL/BLOCKED` — the environment identifier is approved, but exact runtime and data-safety prerequisites are not confirmed. The separate project authorization for conditional MIG-04 progression does not approve deployment or database operations in this environment.
+`PARTIAL/BLOCKED` — a narrow MIG-04 deployment/startup check is approved for the identified non-production environment. Database access, configuration, and data-safety prerequisites remain unapproved and blocked.
 
 ## Approval
 
@@ -10,6 +10,15 @@
 - Maintainer approval: granted for the environment name
 - Approval date: 2026-12-14
 - Production data: not approved; characterization may use only the identified disposable/non-production database
+
+## MIG-04 Deployment-Only Approval
+
+- Environment: `migracionp`, local Eclipse GlassFish 7.1.1 installation identified above
+- Maintainer approval: granted explicitly in the current session
+- Approval date: 2026-12-14
+- Approved actions: deploy the MIG-04 WAR and verify deployment/startup plus a basic HTTP response
+- Prohibited by this approval: configure or connect a database, run CRUD, modify data, access production, or deploy anywhere else
+- Database status: still `BLOCKED`; this approval does not grant database access
 
 ## Required unresolved values
 
@@ -38,5 +47,5 @@ The following local tool availability is not evidence of the approved original a
 
 These values describe the current agent environment and must not be treated as JDK, PostgreSQL target, application server, or deployed-database baseline evidence.
 
-The conflicting case record is retained and is not upgraded to an approved pass. No new application startup, deployment, database operation, snapshot creation, or runtime characterization was performed during this review.
+The conflicting case record is retained and is not upgraded to an approved pass. The deployment-only authorization above is prospective; no application deployment, database operation, snapshot creation, or runtime characterization had been performed when this record was updated.
 
