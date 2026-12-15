@@ -1,13 +1,13 @@
 # MIG-04 Readiness — Jakarta EE 10 Transition
 
-**Status:** `AUTHORIZED TO IMPLEMENT`; no MIG-04 application code has been changed yet.
-**Gate:** The maintainer authorized conditional MIG-00 progression and explicitly authorized including the minimum CDI conversion of the four existing beans in MIG-04. Deployment remains gated on separate approval of a non-production environment.
+**Status:** `PARTIAL — Jakarta code/build checks passed; container deployment gate blocked pending environment approval.**
+**Gate:** The maintainer authorized conditional MIG-00 progression and explicitly authorized including the minimum CDI conversion of the four existing beans in MIG-04. No deployment or database integration test was run.
 
 ## Verified starting state
 
 - Current branch history contains MIG-01 through MIG-03 work; the current Java source, views, and SQL match repository application-source reference `1aadc2b19f9cfa44bba27a3a6ebd3031c8d26d00`. The MIG-00 spec/plan commit `25f69b688fead21a4e13d669cc43f4a92613e6a4` is distinct.
-- Eight Java source files import `javax.*`; the four managed beans and their EL names/scopes are inventoried in `baseline/source-evidence-map.md`.
-- Sixteen XHTML files and old JSF/JSTL namespaces are inventoried. `pom.xml` still declares legacy JSF/JSTL artifacts and `javax.servlet` APIs; the local JSF/JSTL dependencies use `system` scope.
+- At phase start, eight Java source files imported `javax.*`; the four managed beans and their EL names/scopes are inventoried in `baseline/source-evidence-map.md`. MIG-04 replaced the Java Faces/Servlet imports and the four managed-bean annotations.
+- Sixteen XHTML files retain their legacy JSF/JSTL tag namespaces for MIG-06. The POM now uses Jakarta EE API 10.0.0 with `provided` scope and no longer declares local JSF/JSTL or `javax.servlet` dependencies.
 - The existing tests cover one role-predicate unit test and one JDBC query integration test. They do not cover Jakarta Faces rendering, servlet filter behavior in a container, CDI, or UI journeys.
 - Existing MIG-03 reports and WAR artifacts are ignored under `target/`; the reported tests were inspected but not rerun during this readiness review.
 - The default shell `java` is Temurin 8.0.514; Temurin 17.0.19 is installed and was selected explicitly for the Maven and GlassFish version probes. Use Java 17 explicitly for MIG-04 build verification.
@@ -53,14 +53,40 @@ The initial plan could not complete MIG-04 as written without entering MIG-05 wo
 - Include only the four authorized managed-bean-to-CDI conversions described above; do not pull any other MIG-05 work into MIG-04.
 - Do not retry the original legacy WAR on GlassFish 7.1.1. Validate deployment only after the Jakarta transition, as part of MIG-04's initial deployment gate; complete presentation-wide validation in MIG-06.
 
-## MIG-04 verification gate
+## MIG-04 implementation and verification record
 
-Before calling MIG-04 complete, record:
+### Changes made
 
-- Java 17 build and relevant automated test results;
-- API/dependency tree and WAR inspection showing no bundled server-provided Jakarta EE APIs or implementations;
-- focused validation of migrated validators/filter behavior without changing rules;
-- a deployment/startup attempt of the migrated WAR on the approved non-production GlassFish 7.1.1 environment, with logs and outcomes;
-- differences, limitations, and explicit gate status.
+- Replaced the legacy servlet, JSF, and JSTL compile dependencies with `jakarta.platform:jakarta.jakartaee-api:10.0.0` in `provided` scope; retained pgJDBC 42.7.15 as the runtime dependency.
+- Migrated Faces/Servlet imports in the four beans, three validators, and access filter.
+- Converted only the four authorized beans to CDI `@Named` and CDI request/session scopes, preserving the existing EL names and scope assignments. No business logic, SQL, filter mapping, or session timeout changed.
+- Updated `web.xml` to Servlet 6.0/Jakarta EE 10 and changed the Faces context parameter/servlet class to their Jakarta names. The `/faces/*` mapping, welcome file, and 30-minute timeout remain unchanged.
+- Added `BeanMetadataTest` to assert the four EL names and request/session scope annotations.
 
-If the target server, database, or required approval is unavailable, stop at the documented blocker. Do not claim that packaging alone proves deployment or functional compatibility. MIG-05 and later phases remain out of scope until MIG-04 passes its gate and receive separate authorization.
+### Executed verification
+
+Environment: Eclipse Temurin 17.0.19, Maven Wrapper 3.10.3. Commands:
+
+```bash
+export JAVA_HOME=/home/matador1081/.sdkman/candidates/java/17.0.19-tem
+export PATH="$JAVA_HOME/bin:$PATH"
+./mvnw verify -DskipITs
+./mvnw dependency:tree -DoutputFile=target/mig04-dependency-tree.txt
+```
+
+Results:
+
+- `verify -DskipITs`: `BUILD SUCCESS`; 14 application sources and 3 test sources compiled; 2 unit tests passed (0 failures/errors/skips). Failsafe integration tests were explicitly skipped, so this run did not access the database.
+- Dependency tree: `jakarta.jakartaee-api:10.0.0` is `provided`; pgJDBC 42.7.15 remains compile/runtime. No legacy `javax.servlet`, local JSF, or local JSTL dependency remains.
+- WAR inspection: `WEB-INF/lib` contains pgJDBC and its `checker-qual` transitive dependency; no Jakarta EE API, Faces, Servlet, CDI, or Tags API/implementation jar is bundled.
+- `web.xml` parses as well-formed XML; the generated WAR contains the Jakarta descriptor and all four migrated bean classes.
+- `asadmin version --local` reports Eclipse GlassFish 7.1.1 when invoked with Java 17. This was an installation/version probe only, not an application deployment.
+
+### Remaining gate items
+
+- **Blocked:** deployment/startup verification on GlassFish 7.1.1 because the environment approval record does not authorize deployment there. Tool availability and version detection do not establish deployment authorization.
+- **Not run:** Failsafe database integration tests; no approved database operation was made.
+- **Not established:** runtime CDI discovery, Facelets rendering, navigation, validator behavior in a container, filter execution, or functional equivalence. The XHTML namespaces and full 16-view validation remain MIG-06 scope.
+- Existing compiler warnings in `AccesoDatos.java` concern deprecated boxed-number constructors and are unrelated; they were not changed.
+
+MIG-04 is therefore `PARTIAL/BLOCKED`, not passed. Do not start MIG-05 or any later phase until the remaining MIG-04 gate is approved and completed.
