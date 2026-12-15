@@ -6,16 +6,18 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 
 ### Added
 - Se añadió la especificación y el plan de caracterización documental MIG-00 para la línea base funcional.
-- MIG-00: se documentaron el inventario fuente, el snapshot/restauración de una base desechable y el fallo al desplegar el WAR original en GlassFish 7.1.1; la caracterización de flujos UI permanece bloqueada.
+- MIG-00: se documentaron el inventario fuente y la evidencia registrada de snapshot/restauración; la discrepancia de aprobación/procedencia de la base se mantiene explícita y los flujos UI permanecen sin caracterizar.
 
 ### Changed
+- MIG-00: se clasificó el fallo del WAR Java EE 6 (`javax.*`) en GlassFish 7.1.1 (Jakarta EE 10) como limitación de compatibilidad, no como criterio de aceptación de la línea base original. Se presentó una propuesta de progresión condicionada; MIG-00 sigue `PARTIAL/BLOCKED` hasta autorización explícita.
+- MIG-04: se documentaron prerrequisitos, límites y verificaciones de preparación. No se inició implementación ni despliegue.
 
 ### Fixed
 
 ### Removed
 
 ### Build/Deployment
-- MIG-01: se añadió `pom.xml` y Maven Wrapper 3.10.3 para compilar un WAR, manteniendo `javax.*` y las bibliotecas JSF/JSTL heredadas para compilación; la ejecución del WAR original en GlassFish 7.1.1 falló y quedó documentada en MIG-00.
+- MIG-01: se añadió `pom.xml` y Maven Wrapper 3.10.3 para compilar un WAR, manteniendo `javax.*` y las bibliotecas JSF/JSTL heredadas para compilación. El intento con el WAR original falló en GlassFish 7.1.1 por incompatibilidad de plataforma; la validación del WAR migrado corresponde a MIG-04 y MIG-06.
 - MIG-02: se configuró Java 17 con `maven.compiler.release=17`, conservando las APIs `javax.*`.
 
 ### Tests

@@ -20,3 +20,9 @@
 
 No credentials or personal data are reproduced in this report.
 
+## Review classification (2026-12-14)
+
+- The snapshot/restore outcome remains a **recorded execution claim**, not an independently auditable MIG-00 pass: `environment-approval.md` conflicts with this report about whether the database operation occurred and whether its prerequisites were approved.
+- The GlassFish 7.1.1 failure remains a **recorded compatibility failure**, not a requirement to run the original Java EE 6 WAR on a Jakarta EE 10 server.
+- No UI flow result is inferred from either database evidence or the migration build/test results.
+

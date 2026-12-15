@@ -2,7 +2,7 @@
 
 ## Status
 
-`BLOCKED` — the environment identifier is approved, but exact runtime and data-safety prerequisites are not confirmed.
+`PARTIAL/BLOCKED` — the environment identifier is approved, but exact runtime and data-safety prerequisites are not confirmed. This is not authorization for MIG-04.
 
 ## Approval
 
@@ -20,7 +20,7 @@
 - Exact build/run/deploy procedure: `unverified`
 - Datasource/configuration details: JDBC `postgres` was indicated, but no validated datasource, host, TLS, or connection configuration is confirmed
 - Disposable-dataset owner and reset procedure: `unverified`
-- Database snapshot creation evidence: `unverified`; no database, role, schema, or credentials were changed
+- Database snapshot creation evidence: conflicting records. `evidence/case-results.md` says a snapshot was created and restored; this approval record previously said no database operation or snapshot was performed. The records have not been reconciled, so snapshot provenance and approval remain `unverified`.
 - Snapshot location and date: `unverified`
 - Restoration procedure: `unverified`
 - Post-restoration verification procedure: `unverified`
@@ -38,5 +38,5 @@ The following local tool availability is not evidence of the approved original a
 
 These values describe the current agent environment and must not be treated as JDK, PostgreSQL target, application server, or deployed-database baseline evidence.
 
-No application startup, deployment, database operation, snapshot creation, or runtime characterization was performed.
+The conflicting case record is retained and is not upgraded to an approved pass. No new application startup, deployment, database operation, snapshot creation, or runtime characterization was performed during this review.
 
