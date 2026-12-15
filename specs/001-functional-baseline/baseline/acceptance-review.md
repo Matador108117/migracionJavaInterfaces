@@ -31,4 +31,4 @@ This review separates recorded execution from source-derived characterization. I
 
 ## Alternative decision
 
-`baseline/conditional-acceptance-proposal.md` records the maintainer's explicit authorization for limited progression to MIG-04. This exception does not convert MIG-00 to `PASSED`, waive later regression tests, or establish visual/functional equivalence. MIG-00 remains `PARTIAL/BLOCKED`; MIG-04 implementation is currently stopped by the managed-bean/CDI phase-boundary conflict documented in `docs/MIG-04_READINESS.md`. Separate environment approvals remain required for deployment/database operations.
+`baseline/conditional-acceptance-proposal.md` records the maintainer's explicit authorization for limited progression to MIG-04. This exception does not convert MIG-00 to `PASSED`, waive later regression tests, or establish visual/functional equivalence. MIG-00 remains `PARTIAL/BLOCKED`. The maintainer separately authorized the minimum CDI conversion of the four existing beans inside MIG-04 to resolve the Faces 4 API boundary; deployment/database operations still require separate environment approval.

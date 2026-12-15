@@ -11,7 +11,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 ### Changed
 - MIG-00: se clasificó el fallo del WAR Java EE 6 (`javax.*`) en GlassFish 7.1.1 (Jakarta EE 10) como limitación de compatibilidad, no como criterio de aceptación de la línea base original. Se presentó una propuesta de progresión condicionada; MIG-00 sigue `PARTIAL/BLOCKED` hasta autorización explícita.
 - MIG-00: el responsable autorizó progresión condicionada a MIG-04; MIG-00 continúa `PARTIAL/BLOCKED` y la autorización no incluye operaciones de despliegue o base de datos sin aprobación del entorno.
-- MIG-04: se documentaron prerrequisitos y se detectó un conflicto de fase: Jakarta Faces 4 elimina Managed Beans nativos, pero su conversión a CDI está asignada a MIG-05. No se modificó código; la implementación espera una decisión explícita sobre el límite de fase.
+- MIG-04: el responsable autorizó incorporar la conversión CDI de los cuatro Managed Beans como parte de la transición Jakarta atómica; MIG-05 queda para verificación de ciclo de vida y sigue sin iniciar. La autorización no incluye despliegues ni operaciones de base de datos.
 
 ### Fixed
 

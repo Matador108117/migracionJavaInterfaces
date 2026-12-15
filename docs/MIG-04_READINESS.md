@@ -1,7 +1,7 @@
 # MIG-04 Readiness — Jakarta EE 10 Transition
 
-**Status:** `BLOCKED AT DESIGN GATE`; no MIG-04 application code has been changed.
-**Gate:** The maintainer authorized conditional MIG-00 progression, but MIG-04 implementation cannot safely proceed until the phase-boundary conflict below is resolved and authorized.
+**Status:** `AUTHORIZED TO IMPLEMENT`; no MIG-04 application code has been changed yet.
+**Gate:** The maintainer authorized conditional MIG-00 progression and explicitly authorized including the minimum CDI conversion of the four existing beans in MIG-04. Deployment remains gated on separate approval of a non-production environment.
 
 ## Verified starting state
 
@@ -10,6 +10,8 @@
 - Sixteen XHTML files and old JSF/JSTL namespaces are inventoried. `pom.xml` still declares legacy JSF/JSTL artifacts and `javax.servlet` APIs; the local JSF/JSTL dependencies use `system` scope.
 - The existing tests cover one role-predicate unit test and one JDBC query integration test. They do not cover Jakarta Faces rendering, servlet filter behavior in a container, CDI, or UI journeys.
 - Existing MIG-03 reports and WAR artifacts are ignored under `target/`; the reported tests were inspected but not rerun during this readiness review.
+- The default shell `java` is Temurin 8.0.514; Temurin 17.0.19 is installed and was selected explicitly for the Maven and GlassFish version probes. Use Java 17 explicitly for MIG-04 build verification.
+- Local `asadmin version --local` reports Eclipse GlassFish 7.1.1 when run with Java 17. This identifies the installed tooling only; the environment approval record does not authorize deployment.
 
 ## Prior phase gate status
 
@@ -26,23 +28,29 @@
 3. Preserve the existing application-source reference and verify a clean, reviewed diff before the first MIG-04 code change. Keep generated `target/` output out of version control.
 4. Use the fixed target versions in `docs/MASTER_PLAN.md`; verify availability/compatibility before changing manifests. Jakarta EE API must be `provided`; GlassFish-provided Faces/Servlet/CDI/Tags APIs and implementations must not be duplicated in the WAR.
 
-## Blocking phase-boundary conflict
+## Phase-boundary conflict and resolution
 
-The current plan cannot complete MIG-04 as written without entering MIG-05 work:
+The initial plan could not complete MIG-04 as written without entering MIG-05 work:
 
 - The four current managed beans import `javax.faces.bean.ManagedBean`, `RequestScoped`, or `SessionScoped` (`proyectoUII/src/java/modelo/jbs/{LoginJB,Identificado,ConsultaArticulos,EdicionArticulo}.java`).
 - Jakarta Faces 4.0 removed native Managed Beans support, including `@ManagedBean` (official [Jakarta Faces 4.0 release page](https://jakarta.ee/specifications/faces/4.0/), issue #1547). The target Jakarta EE 10 API therefore cannot provide these `javax.faces.bean` annotations.
 - The master plan assigns conversion of these four beans to CDI to MIG-05, but MIG-04 requires a coherent `javax.*` to Jakarta API transition and a GlassFish 7.1.1 deployment gate.
-- Leaving these imports in place would retain an unsupported `javax.*` dependency and cannot provide a viable Jakarta EE 10 deployment. Replacing them with CDI annotations in MIG-04 would perform MIG-05 scope early and requires explicit approval to revise the phase boundary.
+- Leaving these imports in place would retain an unsupported `javax.*` dependency and cannot provide a viable Jakarta EE 10 deployment. Replacing them with CDI annotations in MIG-04 required explicit approval to revise the phase boundary; the maintainer granted that approval on 2026-12-14.
 
-No safe MIG-04-only implementation path has been established. Do not edit the POM, Java imports, descriptors, views, or tests until the maintainer decides whether to move the minimum required CDI conversion into the atomic MIG-04 transition or to keep the phase boundary and stop.
+## Authorized phase-boundary decision
+
+- Approval: explicit maintainer response on 2026-12-14.
+- Scope: include only the required conversion of `LoginJB`, `Identificado`, `ConsultaArticulos`, and `EdicionArticulo` from Faces Managed Beans to CDI as part of MIG-04's atomic Jakarta transition.
+- Invariants: preserve EL names, request/session scopes, bean state and serialization, logout/session invalidation, and all business behavior.
+- MIG-05: not started; redefined in `docs/MASTER_PLAN.md` as lifecycle/EL verification only, and remains gated by MIG-04 completion.
+- No production deployment or database operation was authorized. Although the local `asadmin version --local` probe reports GlassFish 7.1.1, the environment record does not approve deployment to it.
 
 ## Planned MIG-04 boundary
 
 - Atomically replace the compile/runtime API boundary from `javax.*` to Jakarta EE 10 for affected Java imports, platform dependencies, and `web.xml`; do not leave Java source importing `javax.*` against only Jakarta APIs.
 - Keep behavior unchanged: do not alter business logic, SQL, messages, validation rules, navigation outcomes, bean names/scopes, filter policy, session timeout, or transaction semantics.
 - Keep Facelets/JSTL namespace conversion and full 16-view rendering verification in MIG-06, unless a demonstrated MIG-04 build/deployment incompatibility requires an explicitly reviewed minimal change.
-- The managed-bean/CDI portion remains unresolved between MIG-04 and MIG-05 as described above; do not implicitly pull it into either phase.
+- Include only the four authorized managed-bean-to-CDI conversions described above; do not pull any other MIG-05 work into MIG-04.
 - Do not retry the original legacy WAR on GlassFish 7.1.1. Validate deployment only after the Jakarta transition, as part of MIG-04's initial deployment gate; complete presentation-wide validation in MIG-06.
 
 ## MIG-04 verification gate

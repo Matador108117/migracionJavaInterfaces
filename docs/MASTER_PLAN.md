@@ -131,27 +131,31 @@ Commits:
 - `build(deps): update PostgreSQL JDBC driver`
 - `test(build): configure unit and integration test tooling`
 
-### Fase 4. Transición atómica a Jakarta EE 10 y APIs `jakarta.*`
+### Fase 4. Transición atómica a Jakarta EE 10, APIs `jakarta.*` y CDI requerido
 
 **Objetivo:** evitar un estado intermedio incoherente en el que el código importe `javax.*` pero solo existan APIs Jakarta, o viceversa.
 
 Actividades:
 - En un mismo cambio lógico, sustituir dependencias JSF/JSTL/Servlet antiguas por `jakarta.jakartaee-api:10.0.0` con scope `provided`.
 - Migrar imports Faces y Servlet de las clases identificadas.
+- Convertir los cuatro Managed Beans existentes a CDI (`@Named`, `RequestScoped` / `SessionScoped`) en la misma transición atómica. Jakarta Faces 4 retiró el soporte nativo de Managed Beans, por lo que conservar `javax.faces.bean.*` impediría un estado Jakarta EE 10 coherente.
+- Esta inclusión limitada de la conversión CDI en MIG-04 fue autorizada explícitamente por el mantenedor el 2026-12-14. No incluye otras tareas de MIG-05 y exige preservar los nombres EL, scopes, estado, serialización, logout e invalidación de sesión.
 - Adaptar `web.xml` a Servlet 6.0 / Jakarta EE 10.
 - Actualizar propiedades y nombres de clases de Faces.
 - Asegurar que Faces/Servlet/CDI/Tags son proporcionados por GlassFish y no duplicados en `WEB-INF/lib`.
+- Retirar las dependencias JSF/JSTL heredadas del classpath; no dejar código `javax.*` compilando contra únicamente APIs Jakarta.
 - Mantener comportamiento de filtros, redirecciones, sesión, errores y validadores.
 - No hacer reemplazo global ciego.
+- Mantener la conversión de namespaces XHTML/JSTL y la verificación visual de las 16 vistas para MIG-06.
 
-**Gate:** compilación con APIs Jakarta; pruebas de validadores/filtro; despliegue de prueba inicial; rutas y redirecciones equivalentes. Si el código todavía necesita `javax.*`, la fase no se considera completada.
+**Gate:** compilación con APIs Jakarta; pruebas de validadores/filtro y contratos de nombres/scopes CDI; inspección del WAR sin APIs/implementaciones provistas por el servidor; despliegue de prueba inicial en GlassFish no productivo aprobado. Rutas y redirecciones deben conservarse donde exista evidencia comparable. Si el código todavía necesita `javax.*`, la fase no se considera completada.
 
 Commit:
-- `refactor(jakarta): migrate APIs and platform dependencies`
+- `refactor(jakarta): migrate APIs and required CDI beans`
 
-### Fase 5. Managed Beans → CDI
+### Fase 5. Verificación del ciclo de vida CDI
 
-**Objetivo:** reemplazar la tecnología retirada manteniendo el contrato EL y ciclo de vida observable.
+**Objetivo:** verificar de forma dedicada el contrato EL y el ciclo de vida observable de los beans ya migrados en MIG-04. Esta fase no repite cambios de anotaciones ni inicia una segunda migración CDI.
 
 Mapa que debe verificarse en el código:
 - `oLogin` / `LoginJB`: request scope.
@@ -160,15 +164,15 @@ Mapa que debe verificarse en el código:
 - `oEdicion` / `EdicionArticulo`: session scope.
 
 Actividades:
-- Migrar `@ManagedBean` a `@Named`.
-- Migrar scopes a `jakarta.enterprise.context.RequestScoped` y `SessionScoped`.
-- Preservar exactamente nombres EL, inicialización, estado, serialización, logout e invalidación de sesión.
-- Revisar inyección solo donde sea imprescindible.
+- Verificar resolución de los cuatro nombres EL y los scopes request/session declarados en la línea base.
+- Validar inicialización, estado entre solicitudes, serialización, logout e invalidación de sesión con evidencia de contenedor.
+- Comparar los flujos login/logout y permisos con la evidencia aprobada disponible; las garantías faltantes de MIG-00 siguen marcadas como no verificadas.
+- No realizar cambios adicionales en beans salvo una incompatibilidad demostrada y una autorización explícita.
 
-**Gate:** CDI activo; expresiones EL resueltas; mismos scopes, estados y permisos; flujos de login/logout y CRUD sin diferencias.
+**Gate:** CDI activo; expresiones EL resueltas; mismos scopes, estados y permisos; flujos de login/logout y CRUD sin diferencias no aprobadas. MIG-05 no inicia hasta que MIG-04 supere su gate.
 
 Commit:
-- `refactor(cdi): migrate JSF managed beans to CDI`
+- `test(regression): verify CDI lifecycle contracts`
 
 ### Fase 6. Descriptores, Facelets y GlassFish 7.1.1
 
