@@ -7,5 +7,5 @@ This directory records source-derived inventory and future runtime characterizat
 - Scope: documentation and characterization only
 - This directory does not itself authorize application startup, deployment, database writes, source changes, or progression to another migration phase; only separately recorded, scoped approvals apply.
 
-Source-derived observations are not runtime passes. Original-runtime characterization remains blocked because no compatible original server/build environment has been identified and database/data-safety approval is absent.
+Source-derived observations are not runtime passes. The authorized snapshot was restored and checked in `migradbfinal`, but original-runtime characterization remains blocked: the repository identifies a JDK 1.6/Tomcat 7.0.27 configuration, while neither that runtime nor Ant is installed locally. App-level database flows also remain blocked because the unchanged application uses a different fixed JDBC target.
 

@@ -2,14 +2,14 @@
 
 ## Status
 
-`PARTIAL/BLOCKED` — a narrow MIG-04 deployment/startup check is approved for the identified non-production environment. Database access, configuration, and data-safety prerequisites remain unapproved and blocked.
+`PARTIAL/BLOCKED` — the user authorized local testing against the named disposable database and the local migration server. Original-runtime UI characterization remains unavailable; the application’s existing JDBC configuration does not target the authorized database.
 
 ## Approval
 
-- Environment identifier: `migracionp`
-- Maintainer approval: granted for the environment name
+- Environment identifier: local machine; PostgreSQL database `migradbfinal`, role/owner `migradb`
+- Maintainer approval: current user request explicitly authorizes use of this database and local migration tooling
 - Approval date: 2026-12-14
-- Production data: not approved; characterization may use only the identified disposable/non-production database
+- Scope: snapshot restore and test/verification operations only in `migradbfinal`; no other database or production data is authorized
 
 ## MIG-04 Deployment-Only Approval
 
@@ -18,35 +18,33 @@
 - Approval date: 2026-12-14
 - Approved actions: deploy the MIG-04 WAR and verify deployment/startup plus a basic HTTP response
 - Prohibited by this approval: configure or connect a database, run CRUD, modify data, access production, or deploy anywhere else
-- Database status: still `BLOCKED`; this approval does not grant database access
+- This historical approval was limited to the initial MIG-04 smoke test. The later user request separately authorizes local verification through MIG-06 and database use only in `migradbfinal`.
 
 ## Required unresolved values
 
-- Original JDK distribution and patch: `unverified`
-- Original application server/runtime: `unverified`; GlassFish 7.1.1 confirmed only in `/home/matador1081/apps/glassfish7/` as migration tooling, not as the original runtime
-- JDK access: confirmed via SDKMAN; exact original JDK distribution and patch remain `unverified`
-- PostgreSQL: PostgreSQL 18.7 tooling confirmed locally; database `migradbfinal` and role `migradb` were indicated, but deployed state and approval for characterization remain `unverified`
+- Original JDK: project metadata selects `JDK_1.6`, but vendor and patch are `unverified`; no JDK 6 candidate is installed locally
+- Original application server/runtime: NetBeans metadata declares Tomcat and a Tomcat 7.0.27 path, but that server is not installed locally; the configured original runtime has not been executed
+- Local SDKMAN: Java 17.0.19-tem and Maven 3.10.3 were explicitly selected for the fresh build. The default shell Java remains Temurin 8.0.514
+- Local migration servers: `/home/matador1081/apps/glassfish7` reports Eclipse GlassFish 7.1.1; `/home/matador1081/apps/glassfish8` reports Eclipse GlassFish 8.0.5 when run with JDK 21.0.11-tem. Both `domain1` domains were stopped before verification; the GlassFish 7 domain was started for the local smoke check and stopped afterward
+- PostgreSQL: local PostgreSQL 18.7; only `migradbfinal` was accessed for the authorized restore and read-only verification
 - Exact build/run/deploy procedure: `unverified`
-- Datasource/configuration details: JDBC `postgres` was indicated, but no validated datasource, host, TLS, or connection configuration is confirmed
-- Disposable-dataset owner and reset procedure: `unverified`
-- Database snapshot creation evidence: the referenced file exists outside the repository (10,275 bytes; filesystem modification time 2026-12-14 21:51 local). This verifies file presence only; creator, source database, consistency, and approved procedure remain `unverified`.
-- Restoration execution and post-restore verification: `case-results.md` records successful restoration/counts, but no command transcript, restore log, environment approval, or independently verifiable query result is available. Classify both as `unverified`.
-- Snapshot location and date: path is recorded in `evidence/case-results.md`; filesystem modification time is 2026-12-14 21:51 local, not proof of snapshot creation time.
-- Restoration procedure: `unverified`
-- Post-restoration verification procedure: `unverified`
+- Application JDBC configuration: source contains fixed connection details for database `tiendasw`; values are intentionally not reproduced. This does not match the authorized test target, so app-level DB flows were not run
+- Snapshot: custom PostgreSQL archive from `tiendasw`, 10,275 bytes, SHA-256 `a9ad81c4198404f19e313c61f1fa1cefe70442cc1a2b6e338af6f8e8f74865a9`; archive metadata reports PostgreSQL/pg_dump 18.7
+- Snapshot creator and original data-environment provenance: `unverified`
+- Restoration procedure and post-restore checks: recorded and executed as described in `evidence/case-results.md`
 
 ## Non-evidence local probe
 
 The following local probes were performed on 2026-12-14. They describe tooling only and do not establish the original application environment:
 
-- Default shell Java: Temurin 8.0.514. Temurin 17.0.19 is installed and was explicitly selected for MIG-04 builds; the original JDK remains unknown.
-- Maven Wrapper: 3.10.3 when selected with Java 17.
+- Default shell Java: Temurin 8.0.514. Temurin 17.0.19 was explicitly selected for the fresh build; the original JDK remains unknown.
+- Maven Wrapper and SDKMAN Maven: 3.10.3.
 - Ant: not installed.
 - No Tomcat `catalina.sh` or `startup.sh` was found under `/home/matador1081/apps`; only GlassFish 7/8 directories were found there. This limited search does not establish that Tomcat was never installed elsewhere.
-- GlassFish `asadmin version --local`: Eclipse GlassFish 7.1.1 when invoked with Java 17. This is the migration target, not the original runtime.
-- PostgreSQL client/readiness values from the earlier record were not rechecked during this review; no PostgreSQL connection was attempted.
+- GlassFish 7.1.1 and 8.0.5 domain status: `domain1 not running` before tests; GlassFish 7.1.1 was stopped again after the smoke check.
+- PostgreSQL client: 18.7. The database operations in this run were explicitly scoped to `migradbfinal`.
 
 These local values must not be treated as the original JDK/server, PostgreSQL target, or deployed-database baseline.
 
-The historical MIG-00 restore/count claim is retained but classified `unverified`; file presence does not establish a successful or authorized restore. The MIG-04 deployment-only action was executed within its approved scope: the WAR was deployed, the welcome route returned HTTP 200, and the domain was stopped afterward. No database connection, data operation, or CRUD flow was performed during that deployment check or this review.
+The MIG-00 snapshot restoration and resulting counts are now verified for the authorized local disposable database. This does not establish the snapshot’s original provenance or app-level CRUD equivalence. The GlassFish 7.1.1 local smoke check used only GET requests and no database-backed page or write operation.
 

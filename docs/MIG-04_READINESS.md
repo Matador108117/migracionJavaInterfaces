@@ -1,7 +1,7 @@
 # MIG-04 Readiness — Jakarta EE 10 Transition
 
-**Status:** `PARTIAL — Jakarta build, focused unit tests, deployment, and basic HTTP smoke check passed; full UI/database regression remains unverified.**
-**Gate:** The maintainer authorized conditional MIG-00 progression, the limited CDI scope change, and deployment-only verification in `migracionp`. MIG-05 has not started.
+**Status:** `PARTIAL — Jakarta build, unit tests, local snapshot restore, direct JDBC check, and limited GlassFish 7.1.1 HTTP smoke checks are evidenced; original UI and application database regression remain unverified.**
+**Gate:** MIG-00 remains `PARTIAL/BLOCKED`; MIG-04 implementation/build and initial deployment checks are recorded, but full observable behavior is not established. MIG-05 has not started.
 
 ## Verified starting state
 
@@ -25,7 +25,7 @@
 
 1. Retain the recorded, scoped maintainer approval of conditional MIG-00 progression. Keep MIG-00 marked `PARTIAL/BLOCKED`; do not convert the exception into a baseline pass.
 2. The deployment-only approval for `migracionp` was recorded and used for the smoke test; the domain was stopped afterward. Any future deployment requires its own scope review.
-3. Database access remains unapproved. Do not run Failsafe database integration or database-backed flows until the test database identity and data-safety approval are confirmed.
+3. The current user authorized local database operations only in `migradbfinal`. The existing application/test JDBC configuration targets a different hard-coded database, so do not run its Failsafe test or database-backed application flows against that configuration. Do not redirect or modify the application's connection as part of this evidence update.
 4. Preserve the application-source reference and keep generated `target/` output out of version control.
 5. Use the fixed target versions in `docs/MASTER_PLAN.md`; Jakarta EE API must remain `provided`, and GlassFish-provided APIs/implementations must not be bundled.
 
@@ -44,7 +44,7 @@ The initial plan could not complete MIG-04 as written without entering MIG-05 wo
 - Scope: include only the required conversion of `LoginJB`, `Identificado`, `ConsultaArticulos`, and `EdicionArticulo` from Faces Managed Beans to CDI as part of MIG-04's atomic Jakarta transition.
 - Invariants: preserve EL names, request/session scopes, bean state and serialization, logout/session invalidation, and all business behavior.
 - MIG-05: not started; redefined in `docs/MASTER_PLAN.md` as lifecycle/EL verification only, and remains gated by MIG-04 completion.
-- The maintainer subsequently approved a deployment-only check in `migracionp`: deploy the WAR, verify startup and a basic HTTP response, and do not configure/connect to or modify any database. Database access and production deployment remain prohibited.
+- The maintainer subsequently approved a deployment-only check in `migracionp`: deploy the WAR, verify startup and a basic HTTP response, and do not configure/connect to or modify any database. A later request separately authorized local verification through MIG-06 and database operations only in `migradbfinal`; it does not authorize access to any other database or production deployment.
 
 ## Planned MIG-04 boundary
 
@@ -93,8 +93,16 @@ Results:
 
 ### Remaining gate items
 
-- **Not run:** Failsafe database integration tests; database access remains unapproved.
+- **Not run:** Failsafe database integration tests or database-backed application flows. Although local use of `migradbfinal` is authorized, the existing hard-coded JDBC configuration does not target it and was not changed.
 - **Not established:** login/logout behavior, runtime session/role equivalence, all validators and filter behavior in the server container, database-backed CRUD, or visual/function equivalence. The smoke check covers only the welcome route; XHTML namespace migration and full 16-view rendering remain MIG-06 scope.
 - Existing compiler warnings in `AccesoDatos.java` concern deprecated boxed-number constructors and are unrelated; they were not changed.
 
-MIG-04's build and deployment smoke gates passed, but the phase remains `PARTIAL` because database-backed and broader behavior evidence is unavailable under the current approval. Do not start MIG-05 or any later phase until the project maintainer reviews the recorded limitations and explicitly approves the next phase.
+## Subsequent local verification
+
+The later authorized local run used Temurin 17.0.19 and Maven 3.10.3. `./mvnw clean verify -DskipITs` passed seven unit tests, compiled 14 application and 5 test sources, packaged the WAR, and reported 8.56% instruction / 10.16% line coverage. Failsafe was intentionally skipped to avoid the configured connection to a database other than `migradbfinal`.
+
+The PostgreSQL 18.7 custom dump was restored into the preflight-verified empty `migradbfinal` using `pg_restore --single-transaction`. Five tables, zero sequences, 42 validated constraints, and row counts (`articulo` 4, `cliente` 1, `direccion` 0, `usuario` 2, `venta` 0) were recorded. A separate read-only pgJDBC 42.7.15 check connected to this database and returned four article rows; this was not the application's JDBC integration test.
+
+On GlassFish 7.1.1, GETs to the migrated application's index, login, registration, and unauthenticated article-edit views returned HTTP 200; no forms or database-backed operations were run. The login request logged two existing Facelets `SEVERE` diagnostics relating to `rendered` on `f:validateLength`. The original Java EE 6 runtime remains unavailable locally, so these checks do not close MIG-00 or establish equivalence for the original UI flows.
+
+MIG-05 has not started. Its lifecycle/EL and regression gate remains unverified, including login/logout, session and authorization behavior, validators in-container, catalog behavior, and CRUD. MIG-06 must not begin until the applicable prior phase gate is approved; no change in this record marks MIG-00 or MIG-05 as passed.
