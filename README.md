@@ -122,14 +122,8 @@ y la base de datos configurada para los flujos que acceden a datos.
 
 ## Credenciales y datos de prueba
 
-- No se proporciona un juego de credenciales de prueba reutilizables para
-  compartir. La contraseña del rol de pruebas se suministra localmente.
-- Las pruebas de integración están limitadas a la base local `migradbfinal` y al
-  rol `migradb`; el secreto debe suministrarse localmente.
-- Las cuentas y filas temporales creadas por Failsafe se eliminan al terminar el
-  test; no son credenciales reutilizables.
-- No uses otros roles o bases de datos para estas pruebas.
-
+- para el login como administrador debera introducirce admin como usuario y  123456  como contraseña
+- para el login como usuario debera introducirce opp026 como usuario y 123456 
 ## Estado y documentación de migración
 
 La migración conserva gates pendientes; un build exitoso no demuestra por sí solo
