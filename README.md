@@ -120,6 +120,13 @@ Estas instrucciones son para desarrollo y pruebas locales; no autorizan un
 despliegue en producción. El WAR necesita el entorno de ejecución GlassFish 7.1.1
 y la base de datos configurada para los flujos que acceden a datos.
 
+para detener el servicio se puede utilizar:
+Si el dominio local destinado a pruebas está detenido, inícialo:
+
+```bash
+"$GLASSFISH_HOME/bin/asadmin" stop-domain domain1
+```
+
 ## Credenciales y datos de prueba
 
 - para el login como administrador debera introducirce admin como usuario y  123456  como contraseña
