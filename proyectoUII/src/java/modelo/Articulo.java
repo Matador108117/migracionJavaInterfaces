@@ -73,7 +73,7 @@ public class Articulo {
             for (i = 0; i < rst.size(); i++) {
                 oArt = new Articulo();
                 Vector<Object> vRowTemp = (Vector)rst.elementAt(i);
-                
+
                 oArt.setClave(((String)vRowTemp.elementAt(0)));
                 oArt.setNombre(((String)vRowTemp.elementAt(1)));
                 oArt.setMarca(((String)vRowTemp.elementAt(2)));
