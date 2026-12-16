@@ -56,10 +56,10 @@
                                                 <h:panelGroup class="txtSeleccion">
                                                     <h:outputText value="Cantidad" rendered="#{oIdentificado.cliente}"/>
                                                     <br/>
-                                                    <h:inputText class="fondo2" id="nCantidad#{oArt.clave}" rendered="#{oIdentificado.cliente}"/>
+                                                    <h:inputText class="fondo2" id="nCantidad#{oArt.clave}" value="#{oConsArticulos.cantidades[oArt.clave]}" rendered="#{oIdentificado.cliente}"/>
                                                     <br/>
                                                     <h:inputHidden id="hClave#{oArt.clave}" value="#{oArt.clave}" name="hClave#{oArt.clave}" rendered="#{oIdentificado.cliente}"/>
-                                                    <h:selectBooleanCheckbox id="checkbox#{oArt.clave}" name="#{oArt.chk}#{oArt.clave}" rendered="#{oIdentificado.cliente}"/>
+                                                    <h:selectBooleanCheckbox id="checkbox#{oArt.clave}" name="#{oArt.chk}#{oArt.clave}" value="#{oConsArticulos.seleccionados[oArt.clave]}" rendered="#{oIdentificado.cliente}"/>
                                                     <h:outputText value="#{oArt.msg}" rendered="#{oIdentificado.cliente}"/>
                                                     <br/>
                                                 </h:panelGroup>
@@ -93,7 +93,8 @@
                     </h:dataTable>
                     <tr>
                         <td id="boton" colspan="6" align="right">
-                            <h:commandButton class="submit2" value="Enviar" rendered="#{oIdentificado.cliente}"/>
+                            <h:messages globalOnly="true" layout="list"/>
+                            <h:commandButton class="submit2" value="Enviar" action="#{oConsArticulos.generarReporte}" rendered="#{oIdentificado.cliente}"/>
                         </td>
                         <h:commandButton class="submit2" value="Agregar" action="articuloEdicion" rendered="#{oIdentificado.administrador}">
                             <f:setPropertyActionListener target="#{oEdicion.ope}" value="insertar" rendered="#{oIdentificado.administrador}"/>

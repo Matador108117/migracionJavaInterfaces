@@ -51,6 +51,8 @@ class GlassFishFlowIT {
     void loginMaintainsCdiSessionAuthorizationAndLogoutInvalidatesIt() throws Exception {
         String username = "m5" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
         String password = "Pw" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String reportUsername = "r" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String reportPassword = "Pw" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
         String url = requiredEnvironmentValue("UII_TEST_JDBC_URL");
         String user = requiredEnvironmentValue("UII_TEST_JDBC_USER");
         String jdbcPassword = requiredEnvironmentValue("UII_TEST_JDBC_PASSWORD");
@@ -58,18 +60,40 @@ class GlassFishFlowIT {
         assertEquals(AUTHORIZED_USER, user);
 
         long userCountBefore;
+        long clientCountBefore;
         long articleCountBefore;
         String articleKey = "U" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
         try (Connection connection = connect(url, user, jdbcPassword)) {
             assertAuthorizedDatabase(connection);
             assertEquals(0, userCount(connection, username));
+            assertEquals(0, userCount(connection, reportUsername));
+            assertEquals(0, clientCount(connection, reportUsername));
             assertEquals(0, articleCount(connection, articleKey));
             userCountBefore = userCount(connection, null);
+            clientCountBefore = clientCount(connection, null);
             articleCountBefore = articleCount(connection, null);
             try (PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO usuario (clave, psswd, tipo) VALUES (?, ?, 0)")) {
                 statement.setString(1, username);
                 statement.setString(2, password);
+                assertEquals(1, statement.executeUpdate());
+            }
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO usuario (clave, psswd, tipo) VALUES (?, ?, 1)")) {
+                statement.setString(1, reportUsername);
+                statement.setString(2, reportPassword);
+                assertEquals(1, statement.executeUpdate());
+            }
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO cliente (clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE)"
+                            + " VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+                statement.setString(1, reportUsername);
+                statement.setString(2, "UII Test");
+                statement.setString(3, "Reporte");
+                statement.setString(4, "Integracion");
+                statement.setString(5, "5555555555");
+                statement.setString(6, "5555555555");
+                statement.setString(7, reportUsername + "@example.test");
                 assertEquals(1, statement.executeUpdate());
             }
         }
@@ -93,6 +117,12 @@ class GlassFishFlowIT {
             assertEquals(200, loginResult.statusCode());
             assertContains(loginResult.body(), "Logout");
             assertContains(loginResult.body(), username);
+
+            HttpClient reportClient = HttpClient.newBuilder()
+                    .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
+                    .followRedirects(HttpClient.Redirect.NORMAL)
+                    .build();
+            verifyReportDownload(reportClient, reportUsername, reportPassword);
 
             HttpResponse<String> index = get(client, "faces/index.xhtml");
             assertContains(index.body(), "Logout");
@@ -195,14 +225,70 @@ class GlassFishFlowIT {
                     assertTrue(statement.executeUpdate() <= 1);
                 }
                 try (PreparedStatement statement =
+                             connection.prepareStatement("DELETE FROM cliente WHERE clave = ?")) {
+                    statement.setString(1, reportUsername);
+                    assertEquals(1, statement.executeUpdate());
+                }
+                try (PreparedStatement statement =
+                             connection.prepareStatement("DELETE FROM usuario WHERE clave = ?")) {
+                    statement.setString(1, reportUsername);
+                    assertEquals(1, statement.executeUpdate());
+                }
+                try (PreparedStatement statement =
                              connection.prepareStatement("DELETE FROM usuario WHERE clave = ?")) {
                     statement.setString(1, username);
                     assertEquals(1, statement.executeUpdate());
                 }
+                assertEquals(clientCountBefore, clientCount(connection, null));
                 assertEquals(articleCountBefore, articleCount(connection, null));
                 assertEquals(userCountBefore, userCount(connection, null));
             }
         }
+    }
+
+    private static void verifyReportDownload(HttpClient client, String username, String password)
+            throws Exception {
+        HttpResponse<String> loginPage = get(client, "faces/login.xhtml");
+        HtmlForm loginForm = findForm(loginPage.body(),
+                form -> form.values.keySet().stream().anyMatch(name -> name.endsWith(":txtCve")));
+        loginForm.setFieldEndingWith(":txtCve", username);
+        loginForm.setFieldEndingWith(":txtPwd", password);
+        HttpResponse<String> login = submit(client, loginForm, "Login");
+        assertEquals(200, login.statusCode());
+        assertContains(login.body(), "Logout");
+        assertContains(login.body(), username);
+
+        HttpResponse<String> catalog = get(client, "faces/consultarCatalogo.xhtml");
+        assertContains(catalog.body(), "Enviar");
+        HtmlForm form = findForm(catalog.body(),
+                candidate -> candidate.values.keySet().stream().anyMatch(name -> name.contains(":nCantidad")));
+        SubmitButton sendButton = form.submitButtons.stream()
+                .filter(button -> button.value.equals("Enviar"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Catalog form has no Enviar button"));
+        String quantityField = form.values.keySet().stream()
+                .filter(name -> name.contains(":nCantidad"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No rendered article quantity field"));
+        String selectedArticleKey = quantityField.substring(
+                quantityField.lastIndexOf("nCantidad") + "nCantidad".length());
+        String checkboxField = form.values.keySet().stream()
+                .filter(name -> name.endsWith(":checkbox" + selectedArticleKey))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No rendered selection checkbox"));
+        Map<String, String> fields = new LinkedHashMap<>(form.values);
+        fields.keySet().removeIf(name -> name.contains(":checkbox"));
+        fields.put(quantityField, "2");
+        fields.put(checkboxField, "on");
+        fields.put(sendButton.name, sendButton.value);
+
+        HttpResponse<byte[]> report = postBytes(client, form.action, fields);
+        assertEquals(200, report.statusCode());
+        assertTrue(report.headers().firstValue("Content-Type").orElse("").startsWith("application/pdf"));
+        assertTrue(report.headers().firstValue("Content-Disposition").orElse("")
+                .contains("articulos-apartados.pdf"));
+        assertTrue(report.body().length >= 5);
+        assertTrue(new String(report.body(), 0, 5, StandardCharsets.US_ASCII).startsWith("%PDF-"));
     }
 
     private static HttpResponse<String> get(HttpClient client, String path) throws Exception {
@@ -305,6 +391,19 @@ class GlassFishFlowIT {
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    private static HttpResponse<byte[]> postBytes(
+            HttpClient client, URI action, Map<String, String> fields) throws Exception {
+        String body = fields.entrySet().stream()
+                .map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue()))
+                .reduce((left, right) -> left + "&" + right)
+                .orElse("");
+        HttpRequest request = HttpRequest.newBuilder(action)
+                .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        return client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+    }
+
     private static HtmlForm findForm(String html, java.util.function.Predicate<HtmlForm> predicate) {
         Matcher forms = FORM_PATTERN.matcher(html);
         while (forms.find()) {
@@ -394,6 +493,21 @@ class GlassFishFlowIT {
         String query = username == null
                 ? "SELECT count(*) FROM usuario"
                 : "SELECT count(*) FROM usuario WHERE clave = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            if (username != null) {
+                statement.setString(1, username);
+            }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                assertTrue(resultSet.next());
+                return resultSet.getLong(1);
+            }
+        }
+    }
+
+    private static long clientCount(Connection connection, String username) throws SQLException {
+        String query = username == null
+                ? "SELECT count(*) FROM cliente"
+                : "SELECT count(*) FROM cliente WHERE clave = ?";
         try (PreparedStatement statement = connection.prepareStatement(query)) {
             if (username != null) {
                 statement.setString(1, username);
