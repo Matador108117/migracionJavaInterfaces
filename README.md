@@ -131,9 +131,4 @@ Si el dominio local destinado a pruebas está detenido, inícialo:
 
 - para el login como administrador debera introducirce admin como usuario y  123456  como contraseña
 - para el login como usuario debera introducirce opp026 como usuario y 123456 
-## Estado y documentación de migración
 
-La migración conserva gates pendientes; un build exitoso no demuestra por sí solo
-equivalencia funcional. Consulta el [plan maestro](docs/MASTER_PLAN.md), la
-[evidencia de readiness MIG-04 a MIG-06](docs/MIG-04_READINESS.md) y el
-[changelog](CHANGELOG.md) antes de interpretar el estado de aceptación.
